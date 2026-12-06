@@ -928,6 +928,9 @@
           <button class="tab-btn" data-tab="journey">
             <i class="fas fa-map-location-dot"></i> رحلتي
           </button>
+          <button class="tab-btn" data-tab="memories">
+            <i class="fas fa-camera-retro"></i> ذكريات
+          </button>
           <button class="tab-btn" data-tab="storage">
             <i class="fas fa-database"></i> التخزين
           </button>
@@ -1095,6 +1098,41 @@
             <h2 class="text-lg font-bold text-white mb-1">المحطات الحالية</h2>
             <p class="text-xs text-muted mb-5">عدّل الرقم ودوس أيقونة الحفظ لتغيير الترتيب.</p>
             <div id="jr-list"></div>
+          </div>
+        </div>
+
+        <!-- ===================== MEMORIES TAB ===================== -->
+        <div class="tab-panel" id="tab-memories">
+          <div class="flex items-center gap-3 mb-8">
+            <span class="stat-chip">إجمالي الصور: <b id="mem-count">0</b></span>
+            <a href="memories.html" target="_blank" rel="noopener" class="stat-chip" style="text-decoration:none"><i class="fas fa-arrow-up-right-from-square"></i> فتح صفحة الذكريات</a>
+          </div>
+          <div class="bg-panel border border-line rounded-2xl p-7 mb-8">
+            <h2 class="text-lg font-bold text-white mb-1">إضافة صور تذكارية</h2>
+            <p class="text-xs text-muted mb-6">بتظهر في صفحة "ذكريات" المستقلة (مش في الرئيسية). اختار صورة أو مجموعة صور مرة واحدة — بتتصغّر تلقائيًا أثناء الرفع مع الحفاظ على الدقة، وفي الموقع تقدر تتكبّر.</p>
+            <div class="grid md:grid-cols-2 gap-5 mb-5">
+              <div><label class="admin-label">وصف قصير لكل الصور (اختياري)</label><input id="mem-caption" type="text" maxlength="200" class="admin-input" placeholder="مثال: رحلة الإسكندرية 2026" /></div>
+              <div><label class="admin-label">الترتيب (الأصغر أولًا)</label><input id="mem-order" type="number" class="admin-input" value="0" /></div>
+            </div>
+            <label class="admin-label">الصور</label>
+            <input id="mem-file" type="file" accept="image/jpeg,image/png,image/webp" multiple class="admin-input" />
+            <p class="text-xs text-muted mt-2">تقدر تختار عدة صور مرة واحدة (Ctrl/Shift أو تحديد متعدد) وهتترفع كلها بالترتيب.</p>
+            <div id="mem-batch" class="mt-3" hidden>
+              <div id="mem-batch-info" class="mono text-xs text-muted mb-2"></div>
+              <div style="height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:12px">
+                <div id="mem-batch-fill" style="height:100%;width:0;background:var(--cyan);transition:width .2s"></div>
+              </div>
+              <div id="mem-batch-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px"></div>
+            </div>
+            <div class="flex gap-3 mt-5">
+              <button id="mem-save-btn" class="admin-btn"><i class="fas fa-upload"></i> <span>رفع الصور</span></button>
+              <button id="mem-clear-btn" class="admin-btn" type="button" hidden style="background:transparent;border:1px solid var(--line);color:var(--muted)">مسح الاختيار</button>
+            </div>
+          </div>
+          <div class="bg-panel border border-line rounded-2xl p-7">
+            <h2 class="text-lg font-bold text-white mb-1">الصور الحالية</h2>
+            <p class="text-xs text-muted mb-5">عدّل الوصف أو الرقم ودوس أيقونة الحفظ.</p>
+            <div id="mem-list"></div>
           </div>
         </div>
 
@@ -2161,6 +2199,7 @@
           loadNews();
           loadCerts();
           loadJourney();
+          loadMemories();
           loadStorage();
           loadStudents();
           loadSolReviews(true);
@@ -6162,6 +6201,135 @@
         jr.list.querySelectorAll(".jr-del").forEach((b) => b.addEventListener("click", async () => {
           if (!confirm("متأكد إنك عايز تحذف المحطة دي؟")) return;
           try { await sApi("/journey/" + b.dataset.jid, { method: "DELETE" }); toast("تم الحذف", true); if (jrEditing === b.dataset.jid) resetJr(); loadJourney(); loadStorage(); }
+          catch (e) { toast("حصل خطأ: " + e.message, false); }
+        }));
+      }
+
+      /* ---------- صور تذكارية (MongoDB عبر /api/memories) ---------- */
+      const mem = {
+        file: document.getElementById("mem-file"), caption: document.getElementById("mem-caption"), order: document.getElementById("mem-order"),
+        save: document.getElementById("mem-save-btn"), clear: document.getElementById("mem-clear-btn"), list: document.getElementById("mem-list"),
+        count: document.getElementById("mem-count"), batch: document.getElementById("mem-batch"), grid: document.getElementById("mem-batch-grid"),
+        info: document.getElementById("mem-batch-info"), fill: document.getElementById("mem-batch-fill"),
+      };
+      let memBatch = [], memBusy = false, memCache = [];
+      // نسخة كاملة (تصغير للأبعاد فقط بجودة عالية) + مصغّرة خفيفة للمعرض
+      async function compressMemory(file) {
+        const full = await compressImage(file, 2000, 600 * 1024, 0.88);
+        const th = await compressImage(file, 560, 90 * 1024, 0.72);
+        return { dataUrl: full.dataUrl, size: full.size, w: full.w, h: full.h, thumb: th.dataUrl, tsize: th.size };
+      }
+      function memPaint(it) {
+        if (!it.el) return;
+        it.el.querySelector(".cb-st").textContent = BATCH_ICON[it.status] || "";
+        it.el.style.outline = it.status === "err" ? "2px solid #f87171" : it.status === "ok" ? "2px solid #34d399" : "none";
+        it.el.title = it.err ? it.name + " — " + it.err : it.name;
+      }
+      function memInfo() {
+        const total = memBatch.length, ok = memBatch.filter((x) => x.status === "ok").length, err = memBatch.filter((x) => x.status === "err").length, bad = memBatch.filter((x) => x.status === "bad").length;
+        const sum = memBatch.reduce((a, x) => a + (x.size || 0) + (x.tsize || 0), 0);
+        mem.info.textContent = memBusy ? `جاري المعالجة... ${ok + err} / ${total}` + (err ? ` (فشل ${err})` : "")
+          : `${total} صورة — الإجمالي بعد الضغط ${fmtKB(sum)}` + (ok ? ` — تم رفع ${ok}` : "") + (err ? ` — فشل ${err}` : "") + (bad ? ` — تم تجاهل ${bad}` : "");
+        mem.fill.style.width = total ? Math.round(((ok + err) / total) * 100) + "%" : "0";
+      }
+      function resetMem() {
+        memBatch = []; mem.file.value = ""; mem.batch.hidden = true; mem.grid.innerHTML = ""; mem.fill.style.width = "0"; mem.info.textContent = "";
+        mem.clear.hidden = true; mem.save.querySelector("span").textContent = "رفع الصور";
+      }
+      mem.clear.addEventListener("click", () => { if (!memBusy) resetMem(); });
+      mem.file.addEventListener("change", async () => {
+        const all = Array.from(mem.file.files || []);
+        memBatch = []; mem.batch.hidden = true; mem.grid.innerHTML = "";
+        if (!all.length) return;
+        const files = all.filter(isImgFile);
+        if (all.length - files.length) toast(`تم تجاهل ${all.length - files.length} ملف (الصيغ المسموحة: JPG / PNG / WEBP)`, false);
+        if (!files.length) { mem.file.value = ""; return; }
+        memBatch = files.map((f, i) => ({ idx: i, file: f, name: f.name, status: "wait", el: null }));
+        mem.batch.hidden = false; mem.clear.hidden = false;
+        mem.grid.innerHTML = memBatch.map((it, i) => `
+          <div class="cb-item" data-i="${i}" style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1/1;background:rgba(255,255,255,.03)">
+            <img alt="" style="width:100%;height:100%;object-fit:cover;display:none" />
+            <span class="cb-st" style="position:absolute;top:4px;inset-inline-start:6px;font-size:14px"></span>
+            <span style="position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;text-align:center;padding:2px 0">${i + 1}</span>
+          </div>`).join("");
+        mem.grid.querySelectorAll(".cb-item").forEach((el) => { memBatch[+el.dataset.i].el = el; });
+        const mine = memBatch;
+        memBusy = true; mem.save.disabled = true; memInfo();
+        try {
+          await runPool(mine, 1, async (it) => {
+            try {
+              const r = await compressMemory(it.file);
+              Object.assign(it, { dataUrl: r.dataUrl, thumb: r.thumb, size: r.size, tsize: r.tsize, w: r.w, h: r.h, status: "ready" });
+              const im = it.el.querySelector("img"); im.src = r.thumb; im.style.display = "block";
+            } catch (e) { it.status = "bad"; it.err = e.message; it.el.style.opacity = ".4"; }
+            memPaint(it);
+          });
+        } finally { if (memBatch === mine) { memBusy = false; mem.save.disabled = false; } }
+        if (memBatch !== mine) return;
+        const n = mine.filter((x) => x.status === "ready").length;
+        memInfo();
+        mem.save.querySelector("span").textContent = n > 1 ? `رفع ${n} صورة` : "رفع الصورة";
+      });
+      mem.save.addEventListener("click", async () => {
+        if (memBusy) return;
+        const queue = memBatch.filter((x) => x.status === "ready" || x.status === "err");
+        if (!queue.length) return toast("اختار صور الأول", false);
+        const start = parseInt(mem.order.value, 10) || 0, caption = mem.caption.value.trim();
+        memBusy = true; mem.save.disabled = true; mem.clear.hidden = true;
+        queue.forEach((it) => { it.status = "wait"; it.err = ""; memPaint(it); });
+        memInfo();
+        await runPool(queue, 1, async (it) => {
+          it.status = "up"; memPaint(it);
+          for (let a = 1; a <= 3; a++) {
+            try {
+              await sApi("/memories", { method: "POST", body: { image: it.dataUrl, thumb: it.thumb, w: it.w, h: it.h, caption, order_index: start + it.idx } });
+              it.status = "ok"; it.err = ""; break;
+            } catch (e) {
+              it.status = "err"; it.err = e.message;
+              if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) break;
+              if (a < 3) await new Promise((r) => setTimeout(r, 1000 * a));
+            }
+          }
+          memPaint(it); memInfo();
+        });
+        memBusy = false; mem.save.disabled = false; mem.clear.hidden = false;
+        const ok = memBatch.filter((x) => x.status === "ok").length, err = memBatch.filter((x) => x.status === "err").length;
+        memInfo(); loadMemories(); loadStorage();
+        if (!err) { toast(`تم رفع ${ok} صورة ✅`, true); setTimeout(resetMem, 1200); }
+        else toast(`تم رفع ${ok} وفشل ${err} — دوس "رفع" لإعادة المحاولة`, false);
+      });
+      async function loadMemories() {
+        mem.list.innerHTML = '<p class="text-muted text-sm">جاري التحميل...</p>';
+        try {
+          const res = await fetch(STUDENTS_API + "/memories?all=1&t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("http " + res.status);
+          memCache = await res.json();
+        } catch (e) { mem.list.innerHTML = '<p class="text-red-400 text-sm">تعذر تحميل الصور — تأكد من ضبط MONGODB_URI على Vercel</p>'; return; }
+        mem.count.textContent = memCache.length;
+        if (!memCache.length) { mem.list.innerHTML = '<p class="text-muted text-sm">لا توجد صور بعد.</p>'; return; }
+        mem.list.innerHTML = memCache.map((c) => `
+          <div class="item-row">
+            <div class="flex items-center gap-3" style="min-width:0;flex:1">
+              <img src="${escapeHtml(c.thumb)}" class="item-thumb" alt="" loading="lazy" />
+              <input type="number" data-mid="${c.id}" class="mem-ord admin-input" value="${c.order_index}" style="width:4.5rem" />
+              <input type="text" data-mid="${c.id}" class="mem-cap admin-input" value="${escapeHtml(c.caption)}" maxlength="200" placeholder="وصف (اختياري)" style="min-width:0;flex:1" />
+              <span class="mono text-xs text-muted" style="white-space:nowrap">${fmtKB(c.size)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button data-mid="${c.id}" class="mem-save" title="حفظ" style="background:none;border:none;color:var(--cyan);cursor:pointer"><i class="fas fa-floppy-disk"></i></button>
+              <button data-mid="${c.id}" class="mem-del" title="حذف" style="background:none;border:none;color:#f87171;cursor:pointer"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>`).join("");
+        mem.list.querySelectorAll(".mem-save").forEach((b) => b.addEventListener("click", async () => {
+          const id = b.dataset.mid;
+          const order_index = parseInt(mem.list.querySelector(`.mem-ord[data-mid="${id}"]`).value, 10) || 0;
+          const caption = mem.list.querySelector(`.mem-cap[data-mid="${id}"]`).value.trim();
+          try { await sApi("/memories/" + id, { method: "PUT", body: { order_index, caption } }); toast("تم الحفظ ✅", true); loadMemories(); }
+          catch (e) { toast("حصل خطأ: " + e.message, false); }
+        }));
+        mem.list.querySelectorAll(".mem-del").forEach((b) => b.addEventListener("click", async () => {
+          if (!confirm("متأكد إنك عايز تحذف الصورة دي؟")) return;
+          try { await sApi("/memories/" + b.dataset.mid, { method: "DELETE" }); toast("تم الحذف", true); loadMemories(); loadStorage(); }
           catch (e) { toast("حصل خطأ: " + e.message, false); }
         }));
       }

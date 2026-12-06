@@ -1,0 +1,32 @@
+/* memories.css — صفحة الذكريات (معرض + عارض مكبّر) */
+.mem-grid { columns: 1; column-gap: 1rem; padding-block: 2rem 5rem; }
+@media (min-width: 480px) { .mem-grid { columns: 2; } }
+@media (min-width: 900px) { .mem-grid { columns: 3; } }
+@media (min-width: 1200px) { .mem-grid { columns: 4; } }
+.mem-item { display: block; width: 100%; margin: 0 0 1rem; padding: 0; break-inside: avoid; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); cursor: zoom-in; transition: transform .25s, border-color .25s, box-shadow .25s; }
+.mem-item:hover, .mem-item:focus-visible { transform: translateY(-3px); border-color: rgba(var(--cyan-rgb), .5); box-shadow: 0 12px 30px rgba(0,0,0,.25); outline: none; }
+.mem-item img { display: block; width: 100%; height: auto; background: var(--panel2); }
+.mem-item .mem-cap { position: absolute; inset-inline: 0; bottom: 0; padding: 1.6rem .8rem .6rem; font-size: .8rem; color: #fff; text-align: start; background: linear-gradient(transparent, rgba(0,0,0,.72)); opacity: 0; transition: opacity .25s; }
+.mem-item:hover .mem-cap, .mem-item:focus-visible .mem-cap { opacity: 1; }
+@media (hover: none) { .mem-item .mem-cap { opacity: 1; } }
+.mem-skel { break-inside: avoid; height: 220px; margin-bottom: 1rem; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--panel), var(--panel2), var(--panel)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.mem-empty { text-align: center; color: var(--muted); padding: 4rem 0; }
+
+/* العارض */
+.mv { position: fixed; inset: 0; z-index: 1000; background: rgba(4,5,12,.94); display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; animation: mvIn .2s ease; }
+@keyframes mvIn { from { opacity: 0 } to { opacity: 1 } }
+.mv-stage { flex: 1; position: relative; overflow: hidden; cursor: zoom-in; }
+.mv-stage.zoomed { cursor: grab; }
+.mv-stage.drag { cursor: grabbing; }
+.mv-img { position: absolute; top: 50%; left: 50%; max-width: none; transform-origin: 0 0; will-change: transform; -webkit-user-drag: none; }
+.mv-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1rem; color: #fff; font-size: .85rem; direction: rtl; }
+.mv-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.mv-btns { display: flex; gap: .4rem; align-items: center; }
+.mv-btn { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; transition: background .2s; }
+.mv-btn:hover { background: rgba(255,255,255,.2); }
+.mv-count { font-family: "JetBrains Mono", monospace; font-size: .75rem; opacity: .7; min-width: 4rem; text-align: center; }
+.mv-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 3rem; height: 3rem; font-size: 1.1rem; }
+.mv-prev { right: .75rem; } .mv-next { left: .75rem; }
+.mv-load { position: absolute; top: 50%; left: 50%; width: 2rem; height: 2rem; margin: -1rem; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; border-radius: 50%; animation: mvSpin .8s linear infinite; }
+@keyframes mvSpin { to { transform: rotate(360deg) } }
+@media (max-width: 640px) { .mv-nav { display: none; } }

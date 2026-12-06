@@ -34,7 +34,7 @@ body::before {
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.15) 100%);
           mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.15) 100%);
 }
-body::before { background-blend-mode: normal; }
+body::before { background-blend-mode: normal; transform: translateZ(0); contain: strict; }
 
 /* ---------- الهيدر: خط ذهبي + شريط كرتوش رفيع ---------- */
 .header-bar { border-color: rgba(var(--gem-gold-rgb), .28) !important; }
@@ -152,7 +152,7 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
 
 .jm-card { grid-row: 1; grid-column: 3; width: fit-content; max-width: min(100%, 360px); justify-self: center; position: relative;
   background: linear-gradient(160deg, rgba(var(--gem-sand-rgb), .07), rgba(var(--panel-rgb), .9) 40%); border: 1px solid rgba(var(--gem-gold-rgb), .38);
-  border-radius: 22px; overflow: hidden; backdrop-filter: blur(6px); box-shadow: 0 26px 54px -30px rgba(var(--gem-gold-rgb), .6);
+  border-radius: 22px; overflow: hidden; box-shadow: 0 26px 54px -30px rgba(var(--gem-gold-rgb), .6);
   opacity: 0; transform: translateY(26px) scale(.97); transition: opacity .7s var(--ease), transform .7s var(--ease), border-color .3s, box-shadow .3s; }
 .jm-stop.alt .jm-card { grid-column: 1; }
 .jm-stop.on .jm-card { opacity: 1; transform: none; }

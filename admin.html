@@ -1057,7 +1057,7 @@
           </div>
           <div class="bg-panel border border-line rounded-2xl p-7 mb-8">
             <h2 id="jr-form-title" class="text-lg font-bold text-white mb-1">إضافة محطة جديدة</h2>
-            <p class="text-xs text-muted mb-6">بتظهر في قسم "رحلتي في التطور" على الخريطة. ارفع صورة أو اتنين مع عنوان قصير — الصور بتتضغط تلقائيًا وتتخزن في قاعدة البيانات.</p>
+            <p class="text-xs text-muted mb-6">بتظهر في قسم "رحلتي في التطور" على الخريطة. العنوان كفاية — الصور (واحدة أو اتنين) اختيارية، وبتتضغط تلقائيًا وتتخزن في قاعدة البيانات.</p>
             <div class="mb-5">
               <label class="admin-label">العنوان القصير</label>
               <input id="jr-title" type="text" maxlength="120" class="admin-input" placeholder="مثال: رحلة في المتحف المصري الكبير" />
@@ -1072,7 +1072,7 @@
             </div>
             <div class="grid md:grid-cols-2 gap-5 mb-2">
               <div>
-                <label class="admin-label">الصورة 1</label>
+                <label class="admin-label">الصورة 1 (اختياري)</label>
                 <input id="jr-file1" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" />
                 <img id="jr-prev1" alt="" hidden style="max-width:100%;max-height:160px;border-radius:12px;border:1px solid var(--line);margin-top:.6rem" />
                 <div id="jr-info1" class="mono text-xs text-muted mt-1"></div>
@@ -1084,6 +1084,7 @@
                 <div id="jr-info2" class="mono text-xs text-muted mt-1"></div>
               </div>
             </div>
+            <label id="jr-noimg-wrap" class="text-xs text-muted" style="display:none;align-items:center;gap:.5rem;margin-top:.6rem;cursor:pointer"><input id="jr-noimg" type="checkbox" /> حذف الصور الحالية (محطة بدون صور)</label>
             <p id="jr-edit-hint" class="text-xs text-muted" hidden>في التعديل: لو اخترت صورة جديدة هتتبدّل الصور الحالية بالمختار فقط، ولو متختارتش حاجة الصور بتفضل زي ما هي.</p>
             <div class="flex gap-3 mt-5">
               <button id="jr-save-btn" class="admin-btn"><i class="fas fa-plus"></i> <span>إضافة المحطة</span></button>
@@ -6042,7 +6043,7 @@
         title: document.getElementById("jr-title"), date: document.getElementById("jr-date"), order: document.getElementById("jr-order"),
         text: document.getElementById("jr-text"), save: document.getElementById("jr-save-btn"), cancel: document.getElementById("jr-cancel-btn"),
         list: document.getElementById("jr-list"), count: document.getElementById("journey-count"), formTitle: document.getElementById("jr-form-title"),
-        hint: document.getElementById("jr-edit-hint"),
+        hint: document.getElementById("jr-edit-hint"), noimg: document.getElementById("jr-noimg"), noimgWrap: document.getElementById("jr-noimg-wrap"),
         f: [document.getElementById("jr-file1"), document.getElementById("jr-file2")],
         p: [document.getElementById("jr-prev1"), document.getElementById("jr-prev2")],
         i: [document.getElementById("jr-info1"), document.getElementById("jr-info2")],
@@ -6065,7 +6066,7 @@
         jr.title.value = jr.date.value = jr.text.value = ""; jr.order.value = 0;
         [0, 1].forEach((n) => { jr.f[n].value = ""; jr.p[n].hidden = true; jr.i[n].textContent = ""; });
         jr.formTitle.textContent = "إضافة محطة جديدة"; jr.save.querySelector("span").textContent = "إضافة المحطة";
-        jr.cancel.hidden = true; jr.hint.hidden = true;
+        jr.cancel.hidden = true; jr.hint.hidden = true; jr.noimg.checked = false; jr.noimgWrap.style.display = "none";
       }
       jr.cancel.addEventListener("click", resetJr);
       jr.save.addEventListener("click", async () => {
@@ -6073,9 +6074,9 @@
         const title = jr.title.value.trim();
         if (!title) return toast("اكتب عنوان المحطة", false);
         const images = jrImgs.filter(Boolean);
-        if (!jrEditing && !images.length) return toast("اختر صورة واحدة على الأقل", false);
         const body = { title, date: jr.date.value.trim(), text: jr.text.value.trim(), order_index: parseInt(jr.order.value, 10) || 0 };
         if (images.length) body.images = images;
+        else if (jrEditing && jr.noimg.checked) body.images = [];
         jrBusy = true; jr.save.disabled = true;
         try {
           if (jrEditing) await sApi("/journey/" + jrEditing, { method: "PUT", body });
@@ -6121,7 +6122,7 @@
           jr.title.value = c.title; jr.date.value = c.date; jr.text.value = c.text; jr.order.value = c.order_index;
           c.images.forEach((u, n) => { jr.p[n].src = u; jr.p[n].hidden = false; jr.i[n].textContent = "الصورة الحالية"; });
           jr.formTitle.textContent = "تعديل المحطة"; jr.save.querySelector("span").textContent = "حفظ التعديل";
-          jr.cancel.hidden = false; jr.hint.hidden = false;
+          jr.cancel.hidden = false; jr.hint.hidden = false; jr.noimgWrap.style.display = "flex";
           jr.title.scrollIntoView({ behavior: "smooth", block: "center" });
         }));
         jr.list.querySelectorAll(".jr-del").forEach((b) => b.addEventListener("click", async () => {

@@ -13,7 +13,8 @@ window.JOURNEY = [];
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-  var geom = null, raf = 0;
+  var geom = null, raf = 0, live = true, mt = 0;
+  function schedMeasure() { clearTimeout(mt); mt = setTimeout(measure, 120); }
 
   function lightbox(src) {
     var lb = document.createElement("div");
@@ -55,7 +56,7 @@ window.JOURNEY = [];
           "<h3>" + esc(it.title) + "</h3>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</div></div></li>";
       }).join("") + "</ol>";
     root.querySelectorAll("[data-full]").forEach(function (b) { b.addEventListener("click", function () { lightbox(b.getAttribute("data-full")); }); });
-    root.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", measure); });
+    root.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", schedMeasure); });
     observe();
     measure();
   }
@@ -77,7 +78,8 @@ window.JOURNEY = [];
     var r = root.getBoundingClientRect(), pts = [];
     svg.setAttribute("viewBox", "0 0 " + r.width + " " + r.height);
     svg.style.height = r.height + "px";
-    pins.forEach(function (p) { var b = p.getBoundingClientRect(); pts.push([b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]); });
+    var ys = [], lis = [];
+    pins.forEach(function (p) { var b = p.getBoundingClientRect(); pts.push([b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]); ys.push(b.top - r.top + b.height / 2); lis.push(p.parentNode); });
     pts.unshift([pts[0][0], 0]); pts.push([pts[pts.length - 1][0], r.height]);
     var d = "M" + pts[0][0] + " " + pts[0][1];
     for (var i = 1; i < pts.length; i++) {
@@ -89,7 +91,7 @@ window.JOURNEY = [];
     bg.setAttribute("d", d); fg.setAttribute("d", d);
     var len = fg.getTotalLength();
     fg.style.strokeDasharray = len; 
-    geom = { fg: fg, len: len, pins: pins, trav: root.querySelector(".jm-trav") };
+    geom = { fg: fg, len: len, ys: ys, lis: lis, state: [], trav: root.querySelector(".jm-trav") };
     update();
   }
 
@@ -103,18 +105,22 @@ window.JOURNEY = [];
     var pt = geom.fg.getPointAtLength(geom.len * p);
     geom.trav.style.transform = "translate(" + pt.x + "px," + pt.y + "px)";
     geom.trav.style.opacity = p > 0.005 && p < 0.995 ? 1 : 0;
-    geom.pins.forEach(function (pin) {
-      var b = pin.getBoundingClientRect();
-      pin.parentNode.classList.toggle("reached", b.top - r.top + b.height / 2 <= pt.y + 2);
-    });
+    for (var i = 0; i < geom.ys.length; i++) {
+      var on = geom.ys[i] <= pt.y + 2;
+      if (geom.state[i] !== on) { geom.state[i] = on; geom.lis[i].classList.toggle("reached", on); }
+    }
   }
-  function tick() { if (!raf) raf = requestAnimationFrame(update); }
+  function tick() { if (live && !raf) raf = requestAnimationFrame(update); }
   window.addEventListener("scroll", tick, { passive: true });
-  window.addEventListener("resize", function () { measure(); });
-  window.addEventListener("load", measure);
+  window.addEventListener("resize", schedMeasure);
+  window.addEventListener("load", schedMeasure);
+  // السكرول بيتحسب بس لما الخريطة قدام العين
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) tick(); }, { rootMargin: "200px 0px" }).observe(root);
 
   render(window.JOURNEY || []);
-  fetch("/api/journey").then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
+  var load = function () { fetch("/api/journey").then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
     if (Array.isArray(data) && data.length) render(data.map(function (d) { return { title: d.title, date: d.date, text: d.text, images: d.images }; }));
-  }).catch(function () {});
+  }).catch(function () {}); };
+  // تحميل البيانات بعد ما الصفحة تخلص تحميل الأساسيات
+  if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 2500 }); else setTimeout(load, 1200);
 })();

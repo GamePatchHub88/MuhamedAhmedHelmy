@@ -1,0 +1,110 @@
+/* =========================================================
+   Grand Egyptian Museum (GEM) theme — ADDITIVE layer
+   يتحمّل بعد style.css ولا يغيّر أي عنصر موجود؛ فقط يضيف
+   لمسات: ذهبي، رملي (حجر الجير)، أزرق الواجهة، ومثلثات الهرم.
+   لإلغاء الثيم: احذف سطر <link href="gem-theme.css"> من الصفحات.
+========================================================= */
+:root {
+  --gem-gold: #d9a441;
+  --gem-gold-rgb: 217, 164, 65;
+  --gem-gold-soft: #f3d48a;
+  --gem-sand: #efe3c8;
+  --gem-sand-rgb: 239, 227, 200;
+  --gem-blue: #1f3a8a;
+  --gem-blue-rgb: 31, 58, 138;
+  --gem-grad: linear-gradient(135deg, #f3d48a 0%, #d9a441 55%, #a8741f 100%);
+
+  /* مثلثات واجهة المتحف (مثلث ذهبي بخطوط رفيعة) */
+  --gem-tri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cpath d='M60 6 114 98H6Z' fill='none' stroke='%23d9a441' stroke-width='1.2' stroke-opacity='.9'/%3E%3Cpath d='M60 34 90 86H30Z' fill='%23d9a441' fill-opacity='.45'/%3E%3C/svg%3E");
+  /* شريط الكرتوش (أزرق بنقوش ذهبية) */
+  --gem-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231f3a8a'/%3E%3Crect x='9' y='5' width='10' height='18' rx='5' fill='none' stroke='%23d9a441' stroke-width='1.6'/%3E%3Cpath d='M14 9v10M11 13h6' stroke='%23d9a441' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- خلفية: نسيج مثلثات الواجهة خفيف جدًا ---------- */
+body { position: relative; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(52rem 30rem at 12% 8%, rgba(var(--gem-gold-rgb), .09), transparent 62%),
+    radial-gradient(46rem 28rem at 95% 70%, rgba(var(--gem-blue-rgb), .22), transparent 62%),
+    var(--gem-tri);
+  background-size: auto, auto, 320px 277px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  opacity: .2;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.15) 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.15) 100%);
+}
+body::before { background-blend-mode: normal; }
+
+/* ---------- الهيدر: خط ذهبي + شريط كرتوش رفيع ---------- */
+.header-bar { border-color: rgba(var(--gem-gold-rgb), .28) !important; }
+.site-header.scrolled .header-bar { box-shadow: 0 18px 40px -16px rgba(var(--gem-gold-rgb), .4) !important; border-color: rgba(var(--gem-gold-rgb), .5) !important; }
+.admin-header::after { background: linear-gradient(90deg, transparent, rgba(var(--gem-gold-rgb), .7), rgba(var(--violet-rgb), .45), transparent) !important; }
+.brand-mark { box-shadow: 0 0 0 1px rgba(var(--gem-gold-rgb), .55), 0 10px 22px -10px rgba(var(--gem-gold-rgb), .6); }
+
+/* ---------- الصورة الشخصية: إطار ذهبي ---------- */
+img.rounded-full {
+  background: linear-gradient(var(--ink), var(--ink)) padding-box, var(--gem-grad) border-box !important;
+  box-shadow: 0 0 0 4px rgba(var(--gem-gold-rgb), .12), 0 16px 38px -14px rgba(var(--gem-gold-rgb), .65) !important;
+}
+
+/* ---------- الهيرو: هرم الواجهة الزجاجية بمثلثاته الذهبية ---------- */
+#home { isolation: isolate; }
+#home::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset-inline-end: -6%; bottom: -8%; width: min(52rem, 78vw); aspect-ratio: 1 / .9;
+  background:
+    var(--gem-tri) 50% 62% / 26% auto no-repeat,
+    linear-gradient(160deg, rgba(var(--gem-sand-rgb), .14), rgba(var(--gem-gold-rgb), .06) 45%, rgba(var(--gem-blue-rgb), .28));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: .55;
+}
+#home::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 14px; z-index: 1; pointer-events: none;
+  background: var(--gem-band) 0 0 / 28px 14px repeat-x;
+  opacity: .85;
+  border-top: 1px solid rgba(var(--gem-gold-rgb), .6);
+}
+
+/* ---------- الأقسام: فواصل ذهبية بمثلث في المنتصف ---------- */
+main > section { border-bottom-color: rgba(var(--gem-gold-rgb), .18) !important; position: relative; }
+main > section:not(#home)::after {
+  content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 16px; transform: translateX(-50%);
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  box-shadow: none; z-index: 2; pointer-events: none;
+}
+main > section:not(#home)::before {
+  content: ""; position: absolute; left: 50%; bottom: -10px; width: 22px; height: 19px; transform: translateX(-50%);
+  background: var(--gem-grad);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: .9; z-index: 1; pointer-events: none;
+}
+main > section:last-of-type::before, main > section:last-of-type::after { display: none; }
+
+/* ---------- عناوين وتفاصيل ---------- */
+::selection { background: rgba(var(--gem-gold-rgb), .35); color: #fff; }
+h2 { text-shadow: 0 0 28px rgba(var(--gem-gold-rgb), .18); }
+.badge { border-color: rgba(var(--gem-gold-rgb), .45) !important; }
+.nav-link::after { background: var(--gem-grad) !important; }
+.article-hero { border-color: rgba(var(--gem-gold-rgb), .3) !important; box-shadow: 0 30px 60px -32px rgba(var(--gem-gold-rgb), .5) !important; }
+
+/* ---------- الفوتر: شريط الكرتوش الأزرق/الذهبي ---------- */
+.site-footer { position: relative; }
+.site-footer::before {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 14px; pointer-events: none;
+  background: var(--gem-band) 0 0 / 28px 14px repeat-x; opacity: .85;
+  border-bottom: 1px solid rgba(var(--gem-gold-rgb), .6);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35) !important; }
+.footer-glow { background: radial-gradient(closest-side, rgba(var(--gem-gold-rgb), .18), transparent) !important; }
+
+/* ---------- شريط التمرير ---------- */
+::-webkit-scrollbar-thumb:hover { background: var(--gem-gold); }
+
+@media (max-width: 640px) {
+  body::before { background-size: auto, auto, 200px 173px; opacity: .18; }
+  #home::before { width: 110vw; opacity: .4; }
+}
+@media print { body::before, #home::before, #home::after, main > section::before, main > section::after, .site-footer::before { display: none !important; } }

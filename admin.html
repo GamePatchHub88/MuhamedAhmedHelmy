@@ -920,6 +920,12 @@
           <button class="tab-btn" data-tab="certs">
             <i class="fas fa-award"></i> شهاداتي
           </button>
+          <button class="tab-btn" data-tab="journey">
+            <i class="fas fa-map-location-dot"></i> رحلتي
+          </button>
+          <button class="tab-btn" data-tab="storage">
+            <i class="fas fa-database"></i> التخزين
+          </button>
           <button class="tab-btn" data-tab="projects">
             <i class="fas fa-diagram-project"></i> الأعمال والمشاريع
           </button>
@@ -1036,6 +1042,64 @@
             <h2 class="text-lg font-bold text-white mb-1">الشهادات الحالية</h2>
             <p class="text-xs text-muted mb-5">عدّل الرقم ودوس أيقونة الحفظ لتغيير الترتيب.</p>
             <div id="certs-list"></div>
+          </div>
+        </div>
+
+        <!-- ===================== JOURNEY TAB ===================== -->
+        <div class="tab-panel" id="tab-journey">
+          <div class="flex items-center gap-3 mb-8">
+            <span class="stat-chip">إجمالي المحطات: <b id="journey-count">0</b></span>
+          </div>
+          <div class="bg-panel border border-line rounded-2xl p-7 mb-8">
+            <h2 id="jr-form-title" class="text-lg font-bold text-white mb-1">إضافة محطة جديدة</h2>
+            <p class="text-xs text-muted mb-6">بتظهر في قسم "رحلتي في التطور" على الخريطة. ارفع صورة أو اتنين مع عنوان قصير — الصور بتتضغط تلقائيًا وتتخزن في قاعدة البيانات.</p>
+            <div class="mb-5">
+              <label class="admin-label">العنوان القصير</label>
+              <input id="jr-title" type="text" maxlength="120" class="admin-input" placeholder="مثال: رحلة في المتحف المصري الكبير" />
+            </div>
+            <div class="grid md:grid-cols-2 gap-5 mb-5">
+              <div><label class="admin-label">التاريخ (اختياري)</label><input id="jr-date" type="text" maxlength="40" class="admin-input" placeholder="2026" /></div>
+              <div><label class="admin-label">الترتيب (الأصغر أولًا)</label><input id="jr-order" type="number" class="admin-input" value="0" /></div>
+            </div>
+            <div class="mb-5">
+              <label class="admin-label">جملة قصيرة (اختياري)</label>
+              <input id="jr-text" type="text" maxlength="400" class="admin-input" />
+            </div>
+            <div class="grid md:grid-cols-2 gap-5 mb-2">
+              <div>
+                <label class="admin-label">الصورة 1</label>
+                <input id="jr-file1" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" />
+                <img id="jr-prev1" alt="" hidden style="max-width:100%;max-height:160px;border-radius:12px;border:1px solid var(--line);margin-top:.6rem" />
+                <div id="jr-info1" class="mono text-xs text-muted mt-1"></div>
+              </div>
+              <div>
+                <label class="admin-label">الصورة 2 (اختياري)</label>
+                <input id="jr-file2" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input" />
+                <img id="jr-prev2" alt="" hidden style="max-width:100%;max-height:160px;border-radius:12px;border:1px solid var(--line);margin-top:.6rem" />
+                <div id="jr-info2" class="mono text-xs text-muted mt-1"></div>
+              </div>
+            </div>
+            <p id="jr-edit-hint" class="text-xs text-muted" hidden>في التعديل: لو اخترت صورة جديدة هتتبدّل الصور الحالية بالمختار فقط، ولو متختارتش حاجة الصور بتفضل زي ما هي.</p>
+            <div class="flex gap-3 mt-5">
+              <button id="jr-save-btn" class="admin-btn"><i class="fas fa-plus"></i> <span>إضافة المحطة</span></button>
+              <button id="jr-cancel-btn" class="admin-btn" type="button" hidden style="background:transparent;border:1px solid var(--line);color:var(--muted)">إلغاء التعديل</button>
+            </div>
+          </div>
+          <div class="bg-panel border border-line rounded-2xl p-7">
+            <h2 class="text-lg font-bold text-white mb-1">المحطات الحالية</h2>
+            <p class="text-xs text-muted mb-5">عدّل الرقم ودوس أيقونة الحفظ لتغيير الترتيب.</p>
+            <div id="jr-list"></div>
+          </div>
+        </div>
+
+        <!-- ===================== STORAGE TAB ===================== -->
+        <div class="tab-panel" id="tab-storage">
+          <div class="bg-panel border border-line rounded-2xl p-7 mb-8">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-bold text-white">مساحة تخزين قاعدة البيانات</h2>
+              <button id="st-refresh" class="admin-btn-ghost admin-btn" type="button"><i class="fas fa-rotate"></i> تحديث</button>
+            </div>
+            <div id="st-body"><p class="text-muted text-sm">جاري التحميل...</p></div>
           </div>
         </div>
 
@@ -2090,6 +2154,8 @@
           loadArticles();
           loadNews();
           loadCerts();
+          loadJourney();
+          loadStorage();
           loadStudents();
           loadSolReviews(true);
         } else {
@@ -5957,6 +6023,124 @@
           catch (e) { toast("حصل خطأ: " + e.message, false); }
         }));
       }
+
+      /* ---------- رحلتي في التطور (MongoDB عبر /api/journey) ---------- */
+      const jr = {
+        title: document.getElementById("jr-title"), date: document.getElementById("jr-date"), order: document.getElementById("jr-order"),
+        text: document.getElementById("jr-text"), save: document.getElementById("jr-save-btn"), cancel: document.getElementById("jr-cancel-btn"),
+        list: document.getElementById("jr-list"), count: document.getElementById("journey-count"), formTitle: document.getElementById("jr-form-title"),
+        hint: document.getElementById("jr-edit-hint"),
+        f: [document.getElementById("jr-file1"), document.getElementById("jr-file2")],
+        p: [document.getElementById("jr-prev1"), document.getElementById("jr-prev2")],
+        i: [document.getElementById("jr-info1"), document.getElementById("jr-info2")],
+      };
+      let jrImgs = [null, null], jrCache = [], jrEditing = null, jrBusy = false;
+      [0, 1].forEach((n) => jr.f[n].addEventListener("change", async () => {
+        const f = jr.f[n].files[0];
+        jrImgs[n] = null; jr.p[n].hidden = true; jr.i[n].textContent = "";
+        if (!f) return;
+        if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { jr.f[n].value = ""; return toast("الصيغ المسموحة: JPG / PNG / WEBP", false); }
+        try {
+          jr.i[n].textContent = "جاري الضغط...";
+          const r = await compressImage(f);
+          jrImgs[n] = r.dataUrl; jr.p[n].src = r.dataUrl; jr.p[n].hidden = false;
+          jr.i[n].textContent = `${fmtKB(f.size)} ← ${fmtKB(r.size)} (${r.w}×${r.h})`;
+        } catch (e) { jr.i[n].textContent = ""; toast(e.message, false); }
+      }));
+      function resetJr() {
+        jrEditing = null; jrImgs = [null, null];
+        jr.title.value = jr.date.value = jr.text.value = ""; jr.order.value = 0;
+        [0, 1].forEach((n) => { jr.f[n].value = ""; jr.p[n].hidden = true; jr.i[n].textContent = ""; });
+        jr.formTitle.textContent = "إضافة محطة جديدة"; jr.save.querySelector("span").textContent = "إضافة المحطة";
+        jr.cancel.hidden = true; jr.hint.hidden = true;
+      }
+      jr.cancel.addEventListener("click", resetJr);
+      jr.save.addEventListener("click", async () => {
+        if (jrBusy) return;
+        const title = jr.title.value.trim();
+        if (!title) return toast("اكتب عنوان المحطة", false);
+        const images = jrImgs.filter(Boolean);
+        if (!jrEditing && !images.length) return toast("اختر صورة واحدة على الأقل", false);
+        const body = { title, date: jr.date.value.trim(), text: jr.text.value.trim(), order_index: parseInt(jr.order.value, 10) || 0 };
+        if (images.length) body.images = images;
+        jrBusy = true; jr.save.disabled = true;
+        try {
+          if (jrEditing) await sApi("/journey/" + jrEditing, { method: "PUT", body });
+          else await sApi("/journey", { method: "POST", body });
+          toast(jrEditing ? "تم حفظ التعديل ✅" : "تمت إضافة المحطة ✅", true);
+          resetJr(); loadJourney(); loadStorage();
+        } catch (e) { toast("حصل خطأ: " + e.message, false); }
+        finally { jrBusy = false; jr.save.disabled = false; }
+      });
+      async function loadJourney() {
+        jr.list.innerHTML = '<p class="text-muted text-sm">جاري التحميل...</p>';
+        try {
+          const res = await fetch(STUDENTS_API + "/journey", { cache: "no-store" });
+          if (!res.ok) throw new Error("http " + res.status);
+          jrCache = await res.json();
+        } catch (e) { jr.list.innerHTML = '<p class="text-red-400 text-sm">تعذر تحميل المحطات — تأكد من ضبط MONGODB_URI على Vercel</p>'; return; }
+        jr.count.textContent = jrCache.length;
+        if (!jrCache.length) { jr.list.innerHTML = '<p class="text-muted text-sm">لا توجد محطات بعد.</p>'; return; }
+        jr.list.innerHTML = jrCache.map((c) => `
+          <div class="item-row${jrEditing === c.id ? " is-editing" : ""}">
+            <div class="flex items-center gap-3" style="min-width:0">
+              ${c.images.map((u) => `<img src="${escapeHtml(u)}" class="item-thumb" alt="" loading="lazy" />`).join("")}
+              <input type="number" data-jid="${c.id}" class="jr-order admin-input" value="${c.order_index}" style="width:4.5rem" />
+              <div style="min-width:0">
+                <div class="text-sm font-bold text-white" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px">${escapeHtml(c.title)}</div>
+                <div class="mono text-xs text-muted">${escapeHtml(c.date)} ${c.size ? "· " + fmtKB(c.size) : ""}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button data-jid="${c.id}" class="jr-order-save" title="حفظ الترتيب" style="background:none;border:none;color:var(--cyan);cursor:pointer"><i class="fas fa-floppy-disk"></i></button>
+              <button data-jid="${c.id}" class="jr-edit" title="تعديل" style="background:none;border:none;color:var(--amber);cursor:pointer"><i class="fas fa-pen"></i></button>
+              <button data-jid="${c.id}" class="jr-del" title="حذف" style="background:none;border:none;color:#f87171;cursor:pointer"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>`).join("");
+        jr.list.querySelectorAll(".jr-order-save").forEach((b) => b.addEventListener("click", async () => {
+          const v = parseInt(jr.list.querySelector(`.jr-order[data-jid="${b.dataset.jid}"]`).value, 10) || 0;
+          try { await sApi("/journey/" + b.dataset.jid, { method: "PUT", body: { order_index: v } }); toast("تم حفظ الترتيب ✅", true); loadJourney(); }
+          catch (e) { toast("حصل خطأ: " + e.message, false); }
+        }));
+        jr.list.querySelectorAll(".jr-edit").forEach((b) => b.addEventListener("click", () => {
+          const c = jrCache.find((x) => x.id === b.dataset.jid); if (!c) return;
+          resetJr(); jrEditing = c.id;
+          jr.title.value = c.title; jr.date.value = c.date; jr.text.value = c.text; jr.order.value = c.order_index;
+          c.images.forEach((u, n) => { jr.p[n].src = u; jr.p[n].hidden = false; jr.i[n].textContent = "الصورة الحالية"; });
+          jr.formTitle.textContent = "تعديل المحطة"; jr.save.querySelector("span").textContent = "حفظ التعديل";
+          jr.cancel.hidden = false; jr.hint.hidden = false;
+          jr.title.scrollIntoView({ behavior: "smooth", block: "center" });
+        }));
+        jr.list.querySelectorAll(".jr-del").forEach((b) => b.addEventListener("click", async () => {
+          if (!confirm("متأكد إنك عايز تحذف المحطة دي؟")) return;
+          try { await sApi("/journey/" + b.dataset.jid, { method: "DELETE" }); toast("تم الحذف", true); if (jrEditing === b.dataset.jid) resetJr(); loadJourney(); loadStorage(); }
+          catch (e) { toast("حصل خطأ: " + e.message, false); }
+        }));
+      }
+
+      /* ---------- مساحة تخزين قاعدة البيانات (/api/storage) ---------- */
+      const stBody = document.getElementById("st-body");
+      async function loadStorage() {
+        stBody.innerHTML = '<p class="text-muted text-sm">جاري التحميل...</p>';
+        try {
+          const d = await sApi("/storage");
+          const pct = d.percent, col = pct >= 90 ? "#f87171" : pct >= 70 ? "var(--amber)" : "var(--cyan)";
+          stBody.innerHTML = `
+            <div class="mono text-xs text-muted mb-2">قاعدة: ${escapeHtml(d.db)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem">
+              <div class="text-2xl font-black text-white">${fmtKB(d.used)} <span class="text-sm text-muted font-normal">من ${fmtKB(d.quota)}</span></div>
+              <div class="mono" style="color:${col}">${pct.toFixed(1)}%</div>
+            </div>
+            <div style="height:12px;border-radius:99px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(pct, 0.5)}%;background:${col};transition:width .4s"></div></div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
+              ${[["المتبقي", d.free], ["البيانات", d.dataSize], ["على القرص", d.storageSize], ["الفهارس", d.indexSize]].map(([k, v]) => `<div class="border border-line rounded-xl p-3"><div class="text-xs text-muted">${k}</div><div class="mono text-sm text-white mt-1">${fmtKB(v)}</div></div>`).join("")}
+            </div>
+            <h3 class="text-sm font-bold text-white mt-6 mb-2">حسب الـ Collection</h3>
+            ${d.collections.map((c) => `<div class="item-row"><div class="mono text-sm text-white">${escapeHtml(c.name)}</div><div class="mono text-xs text-muted">${c.count} مستند · ${fmtKB(c.storageSize + c.indexSize)}</div></div>`).join("") || '<p class="text-muted text-sm">لا توجد بيانات.</p>'}
+            <p class="text-xs text-muted mt-4">الحد الأقصى الافتراضي ${fmtKB(d.quota)} (باقة Atlas المجانية). لتغييره ضبط MONGODB_QUOTA_MB على Vercel.</p>`;
+        } catch (e) { stBody.innerHTML = '<p class="text-red-400 text-sm">تعذر قراءة المساحة: ' + escapeHtml(e.message) + "</p>"; }
+      }
+      document.getElementById("st-refresh").addEventListener("click", loadStorage);
 
       checkSession();
     </script>

@@ -1,7 +1,7 @@
 /* =========================================================
-   رحلتي في التطور — أضف محطاتك هنا فقط.
-   كل محطة: title (عنوان قصير) + images (صورة أو اتنين) + text (اختياري) + date (اختياري)
-   حط الصور في فولدر journey/ واكتب مسارها هنا.
+   رحلتي في التطور — البيانات بتيجي من قاعدة البيانات (/api/journey)
+   وبتتضاف من لوحة الإدارة ← تبويب "رحلتي" (عنوان + صورة أو اتنين).
+   المصفوفة تحت مجرد نموذج احتياطي يظهر لو الـ API فاضي أو مش شغال.
 ========================================================= */
 window.JOURNEY = [
   {
@@ -17,7 +17,9 @@ window.JOURNEY = [
   var root = document.getElementById("journey-map");
   if (!root) return;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var items = window.JOURNEY || [];
+  function render(items) {
+  var sec = document.getElementById("journey");
+  if (sec) sec.hidden = !items.length;
   root.innerHTML =
     '<svg class="jm-svg" aria-hidden="true"><path class="jm-bg"/><path class="jm-fg"/></svg><ol class="jm-stops">' +
     items.map(function (it, i) {
@@ -31,7 +33,7 @@ window.JOURNEY = [
         "<h3>" + esc(it.title) + "</h3>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</div></div></li>";
     }).join("") + "</ol>";
 
-  function draw() {
+  var draw = function () {
     var svg = root.querySelector(".jm-svg"), pins = root.querySelectorAll(".jm-pin");
     var r = root.getBoundingClientRect(), pts = [];
     svg.setAttribute("viewBox", "0 0 " + r.width + " " + r.height);
@@ -45,9 +47,15 @@ window.JOURNEY = [
       d += " C" + a[0] + " " + my + " " + b[0] + " " + my + " " + b[0] + " " + b[1];
     }
     svg.querySelectorAll("path").forEach(function (p) { p.setAttribute("d", d); });
-  }
-  window.addEventListener("resize", draw);
-  window.addEventListener("load", draw);
+  };
+  window.__jmDraw = draw;
   root.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", draw); });
   draw();
+  }
+  window.addEventListener("resize", function () { if (window.__jmDraw) window.__jmDraw(); });
+  window.addEventListener("load", function () { if (window.__jmDraw) window.__jmDraw(); });
+  render(window.JOURNEY || []);
+  fetch("/api/journey").then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
+    if (Array.isArray(data) && data.length) render(data.map(function (d) { return { title: d.title, date: d.date, text: d.text, images: d.images }; }));
+  }).catch(function () {});
 })();

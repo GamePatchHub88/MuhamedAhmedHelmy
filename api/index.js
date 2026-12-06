@@ -5,6 +5,8 @@ const cors = require("cors");
 const app = express();
 app.use(cors());
 app.use(["/api/certificates", "/certificates"], require("../certificates-api"));
+app.use(["/api/journey", "/journey"], require("../journey-api"));
+app.use(["/api/storage", "/storage"], require("../storage-api"));
 
 // واجهة الطلاب الحالية (students-server) — تُحمَّل لو الملف موجود في مشروعك
 try {

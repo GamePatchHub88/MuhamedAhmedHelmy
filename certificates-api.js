@@ -24,7 +24,7 @@ try { sharp = require("sharp"); } catch (_) { /* اختياري */ }
 
 /* ---------- اتصال MongoDB (يُعاد استخدامه بين طلبات Vercel) ---------- */
 let clientPromise = global.__certsMongo;
-async function getCol() {
+async function getClient() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
   if (!clientPromise) {
@@ -32,7 +32,10 @@ async function getCol() {
       .connect()
       .catch((e) => { clientPromise = global.__certsMongo = null; throw e; });
   }
-  const client = await clientPromise;
+  return clientPromise;
+}
+async function getCol() {
+  const client = await getClient();
   const col = client.db(process.env.MONGODB_DB || "portfolio").collection("certificates");
   if (!global.__certsIndexed) {
     global.__certsIndexed = true;
@@ -175,4 +178,6 @@ router.delete("/:id", requireAdmin, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// أدوات مشتركة مع journey-api و storage-api
+router.helpers = { getClient, requireAdmin, parseImage };
 module.exports = router;

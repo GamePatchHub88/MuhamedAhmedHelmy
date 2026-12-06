@@ -207,7 +207,9 @@ function renderReviews(data) {
   const show = (i, smooth) => {
     if (!slides.length) return;
     idx = (i + slides.length) % slides.length;
-    slides[idx].scrollIntoView({ behavior: smooth === false ? "auto" : "smooth", inline: "center", block: "nearest" });
+    // تمرير أفقي داخل السلايدر فقط — بدون ما الصفحة تنزل أو تطلع
+    const tr = track.getBoundingClientRect(), sr = slides[idx].getBoundingClientRect();
+    track.scrollBy({ left: (sr.left + sr.width / 2) - (tr.left + tr.width / 2), behavior: smooth === false ? "auto" : "smooth" });
   };
   const sync = () => {
     const slideRects = slides.map((s) => Math.abs(s.getBoundingClientRect().left - track.getBoundingClientRect().left));
@@ -215,10 +217,8 @@ function renderReviews(data) {
     idx = i < 0 ? 0 : i;
     dotsBox.querySelectorAll("button").forEach((d, k) => d.classList.toggle("on", k === idx));
   };
-  const start = () => {
-    clearInterval(timer);
-    if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => show(idx + 1), 6000);
-  };
+  // التغيير التلقائي متوقف: الشهادات بتتحرك بس لما الزائر يضغط الأسهم أو النقاط أو يسحب
+  const start = () => { clearInterval(timer); };
 
   function rebuild() {
     slides = Array.from(track.children).filter((s) => s.classList.contains("cert-slide"));

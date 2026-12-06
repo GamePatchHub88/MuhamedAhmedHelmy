@@ -56,7 +56,17 @@ window.JOURNEY = [];
           "<h3>" + esc(it.title) + "</h3>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</div></div></li>";
       }).join("") + "</ol>";
     root.querySelectorAll("[data-full]").forEach(function (b) { b.addEventListener("click", function () { lightbox(b.getAttribute("data-full")); }); });
-    root.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", schedMeasure); });
+    root.querySelectorAll(".jm-pics img").forEach(function (im) {
+      im.addEventListener("load", schedMeasure);
+      // صورة فشلت: نجرّب مرة تانية، ولو فشلت نشيلها بدل ما تبان مكسورة
+      im.addEventListener("error", function () {
+        if (!im.dataset.retry) { im.dataset.retry = "1"; setTimeout(function () { im.src = im.src + (im.src.indexOf("?") > -1 ? "&" : "?") + "r=1"; }, 800); return; }
+        var b = im.closest("button"), box = im.closest(".jm-pics");
+        if (b) b.remove();
+        if (box && !box.children.length) box.remove(); else if (box) box.className = "jm-pics n" + box.children.length;
+        schedMeasure();
+      });
+    });
     observe();
     measure();
   }
@@ -114,12 +124,14 @@ window.JOURNEY = [];
   window.addEventListener("scroll", tick, { passive: true });
   window.addEventListener("resize", schedMeasure);
   window.addEventListener("load", schedMeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedMeasure);
+  if (window.ResizeObserver) new ResizeObserver(schedMeasure).observe(root);
   // السكرول بيتحسب بس لما الخريطة قدام العين
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) tick(); }, { rootMargin: "200px 0px" }).observe(root);
 
   render(window.JOURNEY || []);
   var load = function () { fetch("/api/journey").then(function (r) { return r.ok ? r.json() : []; }).then(function (data) {
-    if (Array.isArray(data) && data.length) render(data.map(function (d) { return { title: d.title, date: d.date, text: d.text, images: d.images }; }));
+    if (Array.isArray(data)) render(data.map(function (d) { return { title: d.title, date: d.date, text: d.text, images: d.images }; }));
   }).catch(function () {}); };
   // تحميل البيانات بعد ما الصفحة تخلص تحميل الأساسيات
   if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 2500 }); else setTimeout(load, 1200);

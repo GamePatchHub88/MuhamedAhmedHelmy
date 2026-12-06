@@ -16,8 +16,8 @@
 const express = require("express");
 const { MongoClient, ObjectId, Binary } = require("mongodb");
 
-const MAX_IMAGE_BYTES = 700 * 1024; // أقصى حجم للصورة بعد الضغط: 700KB
-const MAX_DIM = 1000; // أقصى بُعد (px) — يُطبّق أيضًا على السيرفر لو sharp متاح
+const MAX_IMAGE_BYTES = 900 * 1024; // أقصى حجم للصورة بعد الضغط: 900KB
+const MAX_DIM = 1600; // أقصى بُعد (px) — يُطبّق أيضًا على السيرفر لو sharp متاح
 
 let sharp = null;
 try { sharp = require("sharp"); } catch (_) { /* اختياري */ }
@@ -72,6 +72,15 @@ async function requireAdmin(req, res, next) {
   }
 }
 
+/* Binary → Buffer بالطول الفعلي (يتفادى صورة تالفة لو الـ buffer أكبر من المحتوى) */
+function binToBuf(b) {
+  if (!b) return null;
+  if (Buffer.isBuffer(b)) return b;
+  const raw = b.buffer || b;
+  const buf = Buffer.from(raw.buffer ? raw.buffer : raw, raw.byteOffset || 0, raw.byteLength);
+  return typeof b.position === "number" && b.position > 0 && b.position < buf.length ? buf.subarray(0, b.position) : buf;
+}
+
 /* ---------- معالجة الصورة ---------- */
 function sniff(buf) {
   if (buf.length > 12 && buf[0] === 0xff && buf[1] === 0xd8) return "image/jpeg";
@@ -84,7 +93,7 @@ async function parseImage(dataUrl, opt) {
   opt = opt || {};
   const maxBytes = opt.maxBytes || MAX_IMAGE_BYTES, maxDim = opt.maxDim || MAX_DIM, quality = opt.quality || 70;
   const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
-  if (!m) throw new Error("صيغة الصورة غير مدعومة (JPG / PNG / WEBP)");
+  if (!m) throw new Error("اختر صورة بصيغة JPG / PNG / WEBP");
   let buf = Buffer.from(m[1], "base64");
   let mime = sniff(buf);
   if (!mime) throw new Error("الملف ليس صورة صالحة");
@@ -130,9 +139,11 @@ const wrap = (fn) => (req, res) =>
 router.get("/", wrap(async (req, res) => {
   const col = await getCol();
   // العام: الشهادات التي لها صورة فقط — الأدمن (?all=1) يرى الكل لحذف أي سجل فارغ
-  const q = req.query.all === "1" ? {} : { size: { $gt: 0 } };
+  const all = req.query.all === "1";
+  const q = all ? {} : { size: { $gt: 0 } };
   const docs = await col.find(q, { projection: { image: 0 } }).sort({ order_index: 1, created_at: -1 }).toArray();
-  res.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  // الأدمن: بدون كاش (عشان الشهادة الجديدة تظهر فورًا) — العام: كاش قصير
+  res.set("Cache-Control", all ? "no-store" : "public, max-age=0, s-maxage=15, stale-while-revalidate=60");
   res.json(docs.map(pub));
 }));
 
@@ -141,9 +152,10 @@ router.get("/:id/image", wrap(async (req, res) => {
   if (!_id) return res.sendStatus(404);
   const col = await getCol();
   const d = await col.findOne({ _id }, { projection: { image: 1, mime: 1 } });
-  if (!d || !d.image) return res.sendStatus(404);
-  res.set({ "Content-Type": d.mime || "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
-  res.send(Buffer.from(d.image.buffer));
+  const buf = d && d.image ? binToBuf(d.image) : null;
+  if (!buf || !buf.length) { res.set("Cache-Control", "no-store"); return res.sendStatus(404); }
+  res.set({ "Content-Type": d.mime || "image/webp", "Content-Length": String(buf.length), "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+  res.end(buf);
 }));
 
 router.post("/", requireAdmin, json, wrap(async (req, res) => {
@@ -186,5 +198,5 @@ router.delete("/:id", requireAdmin, wrap(async (req, res) => {
 }));
 
 // أدوات مشتركة مع journey-api و storage-api
-router.helpers = { getClient, requireAdmin, parseImage };
+router.helpers = { getClient, requireAdmin, parseImage, binToBuf };
 module.exports = router;

@@ -225,7 +225,8 @@ function renderReviews(data) {
     const multi = slides.length > 1;
     prev.hidden = next.hidden = !multi;
     dotsBox.innerHTML = multi ? slides.map((_, i) => `<button type="button" aria-label="الشهادة ${i + 1}"${i === 0 ? ' class="on"' : ""}></button>`).join("") : "";
-    if (!slides.length) empty.classList.remove("hidden");
+    idx = Math.min(idx, Math.max(0, slides.length - 1));
+    if (!slides.length) { empty.classList.remove("hidden"); track.innerHTML = ""; } else empty.classList.add("hidden");
   }
 
   function render(data) {
@@ -242,10 +243,15 @@ function renderReviews(data) {
     track.innerHTML = data
       .map((c, i) => `
         <figure class="cert-slide" aria-roledescription="slide" aria-label="${i + 1} / ${data.length}">
-          <img src="${escapeHtml(safeUrl(c.image_url))}" alt="شهادة ${i + 1}" ${i ? 'loading="lazy"' : ""} decoding="async" />
+          <img src="${escapeHtml(safeUrl(c.image_url))}" alt="شهادة ${i + 1}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async" />
         </figure>`)
       .join("");
-    track.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => { im.closest(".cert-slide").remove(); rebuild(); }));
+    // صورة فشلت: نعيد المحاولة مرة قبل ما نشيل الشريحة (فشل مؤقت مايمسحش الشهادة)
+    track.querySelectorAll("img").forEach((im) => im.addEventListener("error", () => {
+      if (!im.dataset.retry) { im.dataset.retry = "1"; setTimeout(() => { im.src = im.src + (im.src.indexOf("?") > -1 ? "&" : "?") + "r=1"; }, 800); return; }
+      const sl = im.closest(".cert-slide"); if (sl) sl.remove();
+      rebuild();
+    }));
     slides = Array.from(track.children);
     const multi = slides.length > 1;
     prev.hidden = next.hidden = !multi;
@@ -268,7 +274,7 @@ function renderReviews(data) {
   track.addEventListener("pointerleave", start);
   track.addEventListener("touchstart", () => clearInterval(timer), { passive: true });
 
-  const KEY = "certs:v2";
+  const KEY = "certs:v3";
   let cached = null;
   try { cached = sessionStorage.getItem(KEY); if (cached) render(JSON.parse(cached)); } catch (_) {}
   fetch("/api/certificates")

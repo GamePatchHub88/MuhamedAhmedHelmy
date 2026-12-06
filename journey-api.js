@@ -9,7 +9,7 @@
 ========================================================= */
 const express = require("express");
 const { ObjectId, Binary } = require("mongodb");
-const { getClient, requireAdmin, parseImage } = require("./certificates-api").helpers;
+const { getClient, requireAdmin, parseImage, binToBuf } = require("./certificates-api").helpers;
 
 async function getCol() {
   const col = (await getClient()).db(process.env.MONGODB_DB || "portfolio").collection("journey");
@@ -28,10 +28,19 @@ const pub = (d) => ({
   images: (d.images || []).map((im, i) => `/api/journey/${d._id}/image/${i}?v=${ver(d)}`),
   size: (d.images || []).reduce((a, im) => a + (im.size || 0), 0),
 });
-async function parseImages(list) {
+// كل عنصر: dataURL جديد، أو { keep: n } للإبقاء على صورة موجودة (existing = صور المحطة الحالية)
+async function parseImages(list, existing) {
   const arr = (Array.isArray(list) ? list : []).slice(0, 2);
   const out = [];
-  for (const u of arr) { const { buf, mime } = await parseImage(u, { maxBytes: 800 * 1024, maxDim: 1800, quality: 82 }); out.push({ data: new Binary(buf), mime, size: buf.length }); }
+  for (const u of arr) {
+    if (u && typeof u === "object") {
+      const old = existing && existing[parseInt(u.keep, 10)];
+      if (old) out.push(old);
+      continue;
+    }
+    const { buf, mime } = await parseImage(u, { maxBytes: 900 * 1024, maxDim: 1800, quality: 82 });
+    out.push({ data: new Binary(buf), mime, size: buf.length });
+  }
   return out;
 }
 
@@ -50,7 +59,8 @@ const wrap = (fn) => (req, res) =>
 router.get("/", wrap(async (req, res) => {
   const col = await getCol();
   const docs = await col.find({}, { projection: { "images.data": 0 } }).sort({ order_index: 1, created_at: -1 }).toArray();
-  res.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  // الأدمن (?all=1): بدون كاش — العام: كاش قصير
+  res.set("Cache-Control", req.query.all === "1" ? "no-store" : "public, max-age=0, s-maxage=15, stale-while-revalidate=60");
   res.json(docs.map(pub));
 }));
 
@@ -59,9 +69,10 @@ router.get("/:id/image/:n", wrap(async (req, res) => {
   if (!_id || !(n >= 0 && n < 2)) return res.sendStatus(404);
   const d = await (await getCol()).findOne({ _id }, { projection: { images: 1 } });
   const im = d && d.images && d.images[n];
-  if (!im) return res.sendStatus(404);
-  res.set({ "Content-Type": im.mime || "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
-  res.send(Buffer.from(im.data.buffer));
+  const buf = im ? binToBuf(im.data) : null;
+  if (!buf || !buf.length) { res.set("Cache-Control", "no-store"); return res.sendStatus(404); }
+  res.set({ "Content-Type": im.mime || "image/webp", "Content-Length": String(buf.length), "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+  res.end(buf);
 }));
 
 router.post("/", requireAdmin, json, wrap(async (req, res) => {
@@ -87,10 +98,14 @@ router.put("/:id", requireAdmin, json, wrap(async (req, res) => {
   if (b.date !== undefined) set.date = clean(b.date, 40);
   if (b.text !== undefined) set.text = clean(b.text, 400);
   if (b.order_index !== undefined) set.order_index = parseInt(b.order_index, 10) || 0;
+  const col = await getCol();
   if (Array.isArray(b.images)) {
-    try { set.images = await parseImages(b.images); } catch (e) { return res.status(400).json({ error: e.message }); }
+    try {
+      const cur = b.images.some((x) => x && typeof x === "object") ? await col.findOne({ _id }, { projection: { images: 1 } }) : null;
+      set.images = await parseImages(b.images, cur && cur.images);
+    } catch (e) { return res.status(400).json({ error: e.message }); }
   }
-  const r = await (await getCol()).updateOne({ _id }, { $set: set });
+  const r = await col.updateOne({ _id }, { $set: set });
   if (!r.matchedCount) return res.status(404).json({ error: "not found" });
   res.json({ ok: true });
 }));

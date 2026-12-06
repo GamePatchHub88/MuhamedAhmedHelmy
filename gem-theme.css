@@ -149,3 +149,6 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
   .jm-card, .jm-stop.alt .jm-card { grid-column: 2; justify-self: start; max-width: 100%; }
   .jm-pics.n2 { flex-direction: column; } .jm-pics.n2 img { max-width: 100%; }
 }
+
+/* ---------- صورة الهيرو أكبر ---------- */
+#home img.rounded-full { width: clamp(10.5rem, 30vw, 15rem) !important; height: clamp(10.5rem, 30vw, 15rem) !important; }

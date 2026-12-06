@@ -324,16 +324,6 @@
 
           <div class="mono text-cyan/70 text-sm mb-3 type-line">Mohamed</div>
 
-          <img
-            src="profile.webp"
-            alt="محمد أحمد حلمي"
-            width="240"
-            height="240"
-            fetchpriority="high"
-            decoding="async"
-            class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-2 border-cyan/40 shadow-lg mb-6"
-          />
-
           <h1
             class="text-4xl md:text-6xl font-black mb-5 text-white leading-tight"
           >
@@ -382,47 +372,34 @@
           </div>
         </div>
 
-        <div class="md:col-span-2">
-          <div
-            class="corner-frame bg-panel border border-line rounded-xl overflow-hidden shadow-2xl"
-          >
-            <div
-              class="flex items-center gap-2 px-4 py-3 bg-panel2 border-b border-line"
-            >
-              <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
-              <span class="w-3 h-3 rounded-full bg-amber/70"></span>
-              <span class="w-3 h-3 rounded-full bg-cyan/70"></span>
-              <span class="mono text-xs text-muted mr-2">profile.sh</span>
-            </div>
-            <div class="p-5 mono text-sm leading-7 text-fog/90">
-              <p><span class="text-cyan">$</span> cat profile.json</p>
-              <p class="text-muted">{</p>
-              <p class="pr-4">
-                <span class="text-amber">"name"</span>:
-                <span class="text-cyan">"Mohammad Ahmed Helmy"</span>,
-              </p>
-              <p class="pr-4">
-                <span class="text-amber">"role"</span>:
-                <span class="text-cyan">"Front-End Developer"</span>,
-              </p>
-              <p class="pr-4">
-                <span class="text-amber">"focus"</span>: [<span
-                  class="text-cyan"
-                  >"Web"</span
-                >, <span class="text-cyan">"Security"</span>],
-              </p>
-              <p class="pr-4">
-                <span class="text-amber">"location"</span>:
-                <span class="text-cyan">"Egypt"</span>,
-              </p>
-              <p class="pr-4">
-                <span class="text-amber">"status"</span>:
-                <span class="text-cyan">"open_to_work"</span>
-              </p>
-              <p class="text-muted">}</p>
-              <p class="mt-3">
-                <span class="text-cyan">$</span> <span class="blink">▌</span>
-              </p>
+        <div class="md:col-span-2 hero-visual-col">
+          <div class="hero-visual">
+            <figure class="hero-arch">
+              <div class="hero-arch-in">
+                <img
+                  src="profile.webp"
+                  alt="محمد أحمد حلمي"
+                  width="512"
+                  height="512"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </div>
+            </figure>
+
+            <span class="hero-chip hero-chip-a"><i class="fas fa-shield-halved"></i> أمن سيبراني</span>
+            <span class="hero-chip hero-chip-b"><i class="fas fa-code"></i> واجهات أمامية</span>
+
+            <div class="hero-term mono" aria-hidden="true">
+              <div class="hero-term-bar">
+                <span></span><span></span><span></span>
+                <em>profile.sh</em>
+              </div>
+              <div class="hero-term-body">
+                <p><span class="text-cyan">$</span> cat profile.json</p>
+                <p><span class="text-amber">"role"</span>: <span class="text-cyan">"Front-End Dev"</span>,</p>
+                <p><span class="text-amber">"status"</span>: <span class="text-cyan">"open_to_work"</span> <span class="blink">▌</span></p>
+              </div>
             </div>
           </div>
         </div>

@@ -133,10 +133,12 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
 }
 .jm-stop.alt .jm-card { grid-column: 1; }
 .jm-card:hover { transform: translateY(-4px); border-color: rgba(var(--gem-gold-rgb), .7); }
-.jm-pics { display: grid; gap: 2px; }
-.jm-pics.n2 { grid-template-columns: 1fr 1fr; }
-.jm-pics img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-.jm-pics.n1 img { aspect-ratio: 16 / 10; }
+/* الصور بحجمها الحقيقي (بدون قص أو تكبير) داخل كارت أصغر */
+.jm-card { width: fit-content; max-width: min(100%, 340px); justify-self: center; }
+.jm-card:has(.jm-pics.n2) { max-width: min(100%, 520px); }
+.jm-pics { display: flex; gap: 2px; justify-content: center; background: rgba(0,0,0,.25); }
+.jm-pics img { width: auto; max-width: 100%; height: auto; max-height: 320px; flex: 0 1 auto; min-width: 0; object-fit: contain; display: block; }
+.jm-pics.n2 img { max-width: calc(50% - 1px); }
 .jm-body { padding: 1rem 1.3rem 1.3rem; }
 .jm-body h3 { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 800; color: #fff; }
 .jm-body p { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.8; }
@@ -144,5 +146,6 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
 @media (max-width: 720px) {
   .jm-stop, .jm-stop.alt { grid-template-columns: 52px 1fr; gap: .9rem; }
   .jm-pin { grid-column: 1; width: 40px; height: 40px; }
-  .jm-card, .jm-stop.alt .jm-card { grid-column: 2; }
+  .jm-card, .jm-stop.alt .jm-card { grid-column: 2; justify-self: start; max-width: 100%; }
+  .jm-pics.n2 { flex-direction: column; } .jm-pics.n2 img { max-width: 100%; }
 }

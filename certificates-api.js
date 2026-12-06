@@ -16,7 +16,7 @@
 const express = require("express");
 const { MongoClient, ObjectId, Binary } = require("mongodb");
 
-const MAX_IMAGE_BYTES = 400 * 1024; // أقصى حجم للصورة بعد الضغط: 400KB
+const MAX_IMAGE_BYTES = 700 * 1024; // أقصى حجم للصورة بعد الضغط: 700KB
 const MAX_DIM = 1000; // أقصى بُعد (px) — يُطبّق أيضًا على السيرفر لو sharp متاح
 
 let sharp = null;
@@ -80,21 +80,23 @@ function sniff(buf) {
   return null;
 }
 
-async function parseImage(dataUrl) {
+async function parseImage(dataUrl, opt) {
+  opt = opt || {};
+  const maxBytes = opt.maxBytes || MAX_IMAGE_BYTES, maxDim = opt.maxDim || MAX_DIM, quality = opt.quality || 70;
   const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
   if (!m) throw new Error("صيغة الصورة غير مدعومة (JPG / PNG / WEBP)");
   let buf = Buffer.from(m[1], "base64");
   let mime = sniff(buf);
   if (!mime) throw new Error("الملف ليس صورة صالحة");
-  const alreadySmall = buf.length <= MAX_IMAGE_BYTES && (mime === "image/webp" || mime === "image/jpeg");
+  const alreadySmall = buf.length <= maxBytes && (mime === "image/webp" || mime === "image/jpeg");
   if (sharp && !alreadySmall) {
     // ضغط إضافي على السيرفر كطبقة أمان (لو الرفع تم بدون ضغط من المتصفح)
     try {
-      buf = await sharp(buf).rotate().resize({ width: MAX_DIM, height: MAX_DIM, fit: "inside", withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
+      buf = await sharp(buf).rotate().resize({ width: maxDim, height: maxDim, fit: "inside", withoutEnlargement: true }).webp({ quality }).toBuffer();
       mime = "image/webp";
     } catch (_) { throw new Error("تعذر قراءة الصورة"); }
   }
-  if (buf.length > MAX_IMAGE_BYTES) throw new Error("حجم الصورة كبير بعد الضغط (الحد 400KB)");
+  if (buf.length > maxBytes) throw new Error("حجم الصورة كبير بعد الضغط (الحد " + Math.round(maxBytes / 1024) + "KB)");
   return { buf, mime };
 }
 
@@ -112,7 +114,12 @@ const pub = (d) => ({
 
 /* ---------- الراوتر ---------- */
 const router = express.Router();
-const json = express.json({ limit: "2mb" });
+const _json = express.json({ limit: "4mb" });
+// أخطاء الـ body (حجم كبير / JSON تالف) ترجع JSON مفهوم بدل صفحة HTML
+const json = (req, res, next) => _json(req, res, (err) => {
+  if (!err) return next();
+  res.status(err.status || 400).json({ error: err.type === "entity.too.large" ? "الصورة كبيرة جدًا على السيرفر — جرّب صورة أصغر" : "طلب غير صالح" });
+});
 const wrap = (fn) => (req, res) =>
   fn(req, res).catch((e) => {
     console.error("certificates:", e.message);

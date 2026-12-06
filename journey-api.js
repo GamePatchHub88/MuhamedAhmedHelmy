@@ -31,12 +31,16 @@ const pub = (d) => ({
 async function parseImages(list) {
   const arr = (Array.isArray(list) ? list : []).slice(0, 2);
   const out = [];
-  for (const u of arr) { const { buf, mime } = await parseImage(u); out.push({ data: new Binary(buf), mime, size: buf.length }); }
+  for (const u of arr) { const { buf, mime } = await parseImage(u, { maxBytes: 800 * 1024, maxDim: 1800, quality: 82 }); out.push({ data: new Binary(buf), mime, size: buf.length }); }
   return out;
 }
 
 const router = express.Router();
-const json = express.json({ limit: "4mb" });
+const _json = express.json({ limit: "4mb" });
+const json = (req, res, next) => _json(req, res, (err) => {
+  if (!err) return next();
+  res.status(err.status || 400).json({ error: err.type === "entity.too.large" ? "الصور كبيرة جدًا — جرّب صور أصغر" : "طلب غير صالح" });
+});
 const wrap = (fn) => (req, res) =>
   fn(req, res).catch((e) => {
     console.error("journey:", e.message);

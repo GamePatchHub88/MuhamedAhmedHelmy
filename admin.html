@@ -2764,13 +2764,21 @@
       async function sApi(path, opts = {}) {
         const { data } = await supabaseClient.auth.getSession();
         const token = data && data.session ? data.session.access_token : "";
-        const res = await fetch(STUDENTS_API + path, {
-          method: opts.method || "GET",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-          body: opts.body ? JSON.stringify(opts.body) : undefined,
-        });
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 60000);
+        let res;
+        try {
+          res = await fetch(STUDENTS_API + path, {
+            method: opts.method || "GET",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+            body: opts.body ? JSON.stringify(opts.body) : undefined,
+            signal: ctl.signal,
+          });
+        } catch (e) {
+          throw new Error(e && e.name === "AbortError" ? "انتهت مهلة الطلب — جرّب تاني" : "مشكلة في الاتصال بالإنترنت");
+        } finally { clearTimeout(tm); }
         const json = await res.json().catch(() => null);
-        if (!res.ok) throw new Error((json && json.error) || "http " + res.status);
+        if (!res.ok) throw new Error((json && json.error) || (res.status === 413 ? "الصورة كبيرة جدًا على السيرفر" : res.status === 401 ? "انتهت الجلسة — سجّل دخول تاني" : "http " + res.status));
         return json;
       }
 
@@ -5775,7 +5783,7 @@
       const fmtKB = (n) => (n / 1024 < 1024 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(2) + " MB");
 
       /* تصغير الأبعاد + ضغط (WebP، أو JPEG لو المتصفح لا يدعم WebP) حتى الوصول لحجم مناسب */
-      async function compressImage(file, maxDim = 1000, targetBytes = 120 * 1024) {
+      async function compressImage(file, maxDim = 1000, targetBytes = 120 * 1024, q0 = 0.75) {
         const bmp = await createImageBitmap(file).catch(() => null);
         if (!bmp) throw new Error("تعذر قراءة الصورة");
         const k = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
@@ -5786,9 +5794,9 @@
         if (bmp.close) bmp.close();
         const toBlob = (type, q) => new Promise((res) => cv.toBlob(res, type, q));
         let type = "image/webp";
-        let blob = await toBlob(type, 0.75);
+        let blob = await toBlob(type, q0);
         if (!blob || blob.type !== "image/webp") { type = "image/jpeg"; blob = await toBlob(type, 0.85); }
-        for (let q = 0.65; blob && blob.size > targetBytes && q >= 0.3; q -= 0.1) blob = await toBlob(type, q);
+        for (let q = q0 - 0.1; blob && blob.size > targetBytes && q >= 0.3; q -= 0.1) blob = await toBlob(type, q);
         if (!blob) throw new Error("فشل ضغط الصورة");
         const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
         return { dataUrl, size: blob.size, w, h };
@@ -5877,7 +5885,7 @@
         certEl.save.disabled = true;
         const myBatch = certBatch;
         try {
-          await runPool(myBatch, 3, async (it) => {
+          await runPool(myBatch, 1, async (it) => {
             try {
               const r = await compressImage(it.file);
               it.dataUrl = r.dataUrl; it.size = r.size; it.status = "ready";
@@ -6042,7 +6050,7 @@
         if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { jr.f[n].value = ""; return toast("الصيغ المسموحة: JPG / PNG / WEBP", false); }
         try {
           jr.i[n].textContent = "جاري الضغط...";
-          const r = await compressImage(f);
+          const r = await compressImage(f, 1600, 380 * 1024, 0.85);
           jrImgs[n] = r.dataUrl; jr.p[n].src = r.dataUrl; jr.p[n].hidden = false;
           jr.i[n].textContent = `${fmtKB(f.size)} ← ${fmtKB(r.size)} (${r.w}×${r.h})`;
         } catch (e) { jr.i[n].textContent = ""; toast(e.message, false); }

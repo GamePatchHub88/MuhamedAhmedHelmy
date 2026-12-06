@@ -108,3 +108,41 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
   #home::before { width: 110vw; opacity: .4; }
 }
 @media print { body::before, #home::before, #home::after, main > section::before, main > section::after, .site-footer::before { display: none !important; } }
+
+/* =========================================================
+   قسم "رحلتي في التطور" — خريطة محطات
+========================================================= */
+.jm { position: relative; margin-top: 1rem; }
+.jm-svg { position: absolute; inset: 0 0 auto 0; width: 100%; pointer-events: none; overflow: visible; }
+.jm-bg, .jm-fg { fill: none; stroke-linecap: round; }
+.jm-bg { stroke: rgba(var(--gem-gold-rgb), .25); stroke-width: 3; stroke-dasharray: 2 10; }
+.jm-fg { stroke: url(#jm-grad-fallback); stroke: var(--gem-gold); stroke-width: 2; stroke-dasharray: 10 8; opacity: .85; }
+.jm-stops { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 4.5rem; }
+.jm-stop { position: relative; display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center; }
+.jm-pin {
+  grid-column: 2; grid-row: 1; justify-self: center; z-index: 2;
+  width: 52px; height: 52px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg);
+  display: grid; place-items: center; background: var(--gem-grad); color: #1b1203;
+  box-shadow: 0 0 0 5px rgba(var(--gem-gold-rgb), .18), 0 14px 28px -10px rgba(var(--gem-gold-rgb), .7);
+}
+.jm-pin i { transform: rotate(45deg); font-size: 1.1rem; }
+.jm-card {
+  grid-row: 1; grid-column: 3; background: rgba(var(--panel-rgb), .78); border: 1px solid rgba(var(--gem-gold-rgb), .35);
+  border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 24px 50px -30px rgba(var(--gem-gold-rgb), .55);
+  transition: transform .35s var(--ease), border-color .35s var(--ease);
+}
+.jm-stop.alt .jm-card { grid-column: 1; }
+.jm-card:hover { transform: translateY(-4px); border-color: rgba(var(--gem-gold-rgb), .7); }
+.jm-pics { display: grid; gap: 2px; }
+.jm-pics.n2 { grid-template-columns: 1fr 1fr; }
+.jm-pics img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.jm-pics.n1 img { aspect-ratio: 16 / 10; }
+.jm-body { padding: 1rem 1.3rem 1.3rem; }
+.jm-body h3 { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 800; color: #fff; }
+.jm-body p { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.8; }
+.jm-date { font-size: .72rem; color: var(--gem-gold-soft); letter-spacing: .08em; }
+@media (max-width: 720px) {
+  .jm-stop, .jm-stop.alt { grid-template-columns: 52px 1fr; gap: .9rem; }
+  .jm-pin { grid-column: 1; width: 40px; height: 40px; }
+  .jm-card, .jm-stop.alt .jm-card { grid-column: 2; }
+}

@@ -2,20 +2,43 @@
 (function () {
   var grid = document.getElementById("mem-grid"), empty = document.getElementById("mem-empty");
   var totalEl = document.getElementById("mem-total"), totalN = document.getElementById("mem-total-n");
-  var items = [];
+  var items = [], all = [], cur = "", filters = document.getElementById("mem-filters");
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
-  function render(list) {
+  function paint(list) {
     items = list || [];
     if (!items.length) { grid.innerHTML = ""; empty.hidden = false; totalEl.hidden = true; return; }
     empty.hidden = true; totalEl.hidden = false; totalN.textContent = items.length + " صورة";
     grid.innerHTML = items.map(function (it, i) {
       var ratio = it.w && it.h ? ' style="aspect-ratio:' + it.w + "/" + it.h + '"' : "";
       return '<button type="button" class="mem-item" data-i="' + i + '" aria-label="' + esc(it.caption || "تكبير الصورة") + '">' +
-        '<img src="' + esc(it.thumb) + '" alt="' + esc(it.caption || "صورة تذكارية") + '"' + ratio + ' loading="' + (i < 8 ? "eager" : "lazy") + '" decoding="async">' +
+        '<img src="' + esc(it.thumb) + '" alt="' + esc(it.caption || "صورة تذكارية") + '"' + ratio + ' loading="' + (i < 8 ? "eager" : "lazy") + '" decoding="async" onload="this.classList.add(\'in\')">' +
         (it.caption ? '<span class="mem-cap">' + esc(it.caption) + "</span>" : "") + "</button>";
     }).join("");
   }
+
+  function apply() {
+    paint(cur ? all.filter(function (x) { return (x.caption || "").trim() === cur; }) : all);
+  }
+  function render(list) {
+    all = list || [];
+    var map = {}; all.forEach(function (x) { var c = (x.caption || "").trim(); if (c) map[c] = (map[c] || 0) + 1; });
+    var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).slice(0, 10);
+    if (cur && !map[cur]) cur = "";
+    if (keys.length < 2) { filters.hidden = true; filters.innerHTML = ""; cur = ""; }
+    else {
+      filters.hidden = false;
+      filters.innerHTML = '<button type="button" role="tab" class="mem-chip' + (cur ? "" : " on") + '" data-c="">الكل<em>' + all.length + "</em></button>" +
+        keys.map(function (k) { return '<button type="button" role="tab" class="mem-chip' + (cur === k ? " on" : "") + '" data-c="' + esc(k) + '">' + esc(k) + "<em>" + map[k] + "</em></button>"; }).join("");
+    }
+    apply();
+  }
+  filters.addEventListener("click", function (e) {
+    var b = e.target.closest(".mem-chip"); if (!b) return;
+    cur = b.getAttribute("data-c") || "";
+    filters.querySelectorAll(".mem-chip").forEach(function (c) { var on = (c.getAttribute("data-c") || "") === cur; c.classList.toggle("on", on); c.setAttribute("aria-selected", on); });
+    apply();
+  });
   grid.addEventListener("click", function (e) {
     var b = e.target.closest(".mem-item");
     if (b) openViewer(+b.getAttribute("data-i"));

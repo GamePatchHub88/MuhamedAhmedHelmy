@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>(function(){try{if(localStorage.getItem("theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}})();</script>
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="gem-theme.css" />
     <title>لوحة التحكم</title>
     <link rel="icon" type="image/svg+xml" href="admin-icon.svg" />
     <link rel="icon" type="image/png" href="admin-icon.png" />
@@ -856,6 +855,233 @@
       .sp-t .warn { color: var(--hx-warn); } .sp-t .bad { color: var(--hx-bad); } .sp-t .ok { color: var(--hx); }
       .sp-tag { font-size: .62rem; font-weight: 800; padding: .08rem .45rem; border-radius: 99px; background: rgba(var(--hx-rgb), .12); color: var(--hx); }
       @media (max-width: 640px) { .sp-bar { grid-template-columns: 6.5rem 1fr 4rem; } }
+    /* =====================================================================
+       ADMIN MODERN THEME — "Graphite & Indigo"
+       طبقة تصميم جديدة بالكامل للوحة المدير: ألوان محايدة هادئة + لون تمييز واحد،
+       شريط جانبي، بطاقات مسطّحة، حدود رفيعة، بدون خلفيات ثقيلة.
+       ===================================================================== */
+    :root {
+      --ink: #0b0c10; --ink-rgb: 11, 12, 16;
+      --panel: #111318; --panel-rgb: 17, 19, 24;
+      --panel2: #171a21;
+      --line: rgba(255, 255, 255, 0.08);
+      --fog: #e8eaf0; --muted: #8b91a1;
+      --cyan: #5ab4ff; --cyan-rgb: 90, 180, 255;
+      --violet: #7c86ff; --violet-rgb: 124, 134, 255;
+      --amber: #fbbf6a;
+      --grad: linear-gradient(180deg, #8089ff, #6370f5);
+      --grad-soft: rgba(124, 134, 255, 0.13);
+      --adm-r: 14px; --adm-r-sm: 10px;
+      --adm-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -22px rgba(0,0,0,.8);
+    }
+    [data-theme="light"] {
+      --ink: #f5f6f9; --ink-rgb: 245, 246, 249;
+      --panel: #ffffff; --panel-rgb: 255, 255, 255;
+      --panel2: #f1f3f7;
+      --line: rgba(15, 23, 42, 0.10);
+      --fog: #0f172a; --muted: #5b6475;
+      --cyan: #0b7fd0; --cyan-rgb: 11, 127, 208;
+      --violet: #4b57d6; --violet-rgb: 75, 87, 214;
+      --amber: #b45f06;
+      --grad: linear-gradient(180deg, #5964e6, #4651d6);
+      --grad-soft: rgba(75, 87, 214, 0.09);
+      --adm-shadow: 0 1px 2px rgba(15,23,42,.05), 0 12px 28px -22px rgba(15,23,42,.35);
+    }
+    body, [data-theme="light"] body {
+      background-color: var(--ink);
+      background-image: radial-gradient(60rem 26rem at 50% -12rem, rgba(var(--violet-rgb), .10), transparent 70%);
+      background-repeat: no-repeat;
+    }
+    ::selection { background: rgba(var(--violet-rgb), .35); }
+    #panel ::-webkit-scrollbar, #login-screen ::-webkit-scrollbar { width: 9px; height: 9px; }
+    #panel ::-webkit-scrollbar-thumb { background: rgba(128,134,160,.28); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+    #panel ::-webkit-scrollbar-thumb:hover { background: rgba(128,134,160,.5); background-clip: content-box; border: 2px solid transparent; }
+    #panel, #login-box, .admin-input, .admin-btn, .tab-btn { -webkit-font-smoothing: antialiased; }
+    #panel .text-white, #login-box .text-white { color: var(--fog); }
+
+    /* ---- الهيدر ---- */
+    .admin-header { background: rgba(var(--panel-rgb), .78); border-bottom: 1px solid var(--line); }
+    .admin-header::after { display: none; }
+    .admin-header > div { max-width: 86rem !important; }
+    .adm-logo { width: 2.3rem; height: 2.3rem; border-radius: 11px; box-shadow: 0 0 0 1px var(--line); background: var(--panel2); }
+    .adm-brand b { font-size: .98rem; letter-spacing: -.01em; }
+    .adm-brand small { letter-spacing: .12em; }
+    .theme-btn { width: 38px; height: 38px; border-radius: var(--adm-r-sm); background: var(--panel2); }
+    .theme-btn:hover { transform: none; background: rgba(var(--violet-rgb), .12); }
+
+    /* ---- الهيكل: شريط جانبي + محتوى ---- */
+    #panel #admin-main {
+      display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 2rem; align-items: start;
+      max-width: 86rem; padding-top: 2rem; padding-bottom: 4rem;
+    }
+    #panel #admin-main.sol-wide { max-width: 86rem; }
+    #panel #admin-main > .tab-bar { grid-column: 1; grid-row: 1; }
+    #panel #admin-main > .tab-panel { grid-column: 2; grid-row: 1; min-width: 0; }
+
+    .tab-bar {
+      position: sticky; top: 5rem; flex-direction: column; flex-wrap: nowrap; gap: .15rem; width: auto; margin: 0;
+      padding: .5rem; border-radius: var(--adm-r); background: var(--panel); border: 1px solid var(--line);
+      max-height: calc(100vh - 6.5rem); overflow-y: auto; box-shadow: var(--adm-shadow);
+    }
+    .tab-btn {
+      position: relative; width: 100%; justify-content: flex-start; gap: .7rem; padding: .62rem .75rem;
+      border-radius: var(--adm-r-sm); font-size: .86rem; font-weight: 600; color: var(--muted); border: 0; text-align: start;
+    }
+    .tab-btn i { width: 1.55rem; height: 1.55rem; display: inline-grid; place-items: center; border-radius: 8px; font-size: .78rem; background: var(--panel2); color: var(--muted); transition: all .2s ease; }
+    .tab-btn:hover { background: rgba(var(--violet-rgb), .07); color: var(--fog); }
+    .tab-btn:hover i { color: var(--fog); }
+    .tab-btn.active { background: var(--grad-soft); color: var(--fog); box-shadow: none; border: 0; }
+    .tab-btn.active i { background: var(--violet); color: #fff; }
+    [data-theme="light"] .tab-btn.active i { color: #fff; }
+    .tab-btn.active::before { content: ""; position: absolute; inset-inline-start: -.5rem; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--violet); }
+    .tab-btn .sol-badge { margin-inline-start: auto; }
+    .tab-panel.active { animation: tab-in .25s ease; }
+
+    @media (max-width: 960px) {
+      #panel #admin-main { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; padding-top: 1rem; }
+      #panel #admin-main > .tab-bar { grid-column: 1; grid-row: 1; }
+      #panel #admin-main > .tab-panel { grid-column: 1; grid-row: 2; }
+      .tab-bar {
+        position: sticky; top: 3.7rem; z-index: 30; flex-direction: row; overflow-x: auto; overflow-y: hidden; max-height: none;
+        scrollbar-width: none; padding: .4rem; background: rgba(var(--panel-rgb), .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      }
+      .tab-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { width: auto; flex: none; padding: .5rem .75rem; white-space: nowrap; }
+      .tab-btn i { width: 1.35rem; height: 1.35rem; }
+      .tab-btn.active::before { display: none; }
+      .sol-nav { top: 7.4rem; }
+    }
+
+    /* ---- البطاقات ---- */
+    #panel #admin-main .tab-panel .bg-panel.border {
+      border-radius: var(--adm-r); padding: 1.5rem !important; background: var(--panel); border-color: var(--line);
+      box-shadow: var(--adm-shadow);
+    }
+    #panel #admin-main .tab-panel .bg-panel.border::before { display: none; }
+    [data-theme="light"] #panel #admin-main .tab-panel .bg-panel.border { background: var(--panel); }
+    #panel #admin-main .tab-panel .bg-panel.border > h2:first-child, #panel #admin-main .tab-panel .bg-panel.border > h3:first-child { letter-spacing: -.01em; }
+    @media (max-width: 640px) { #panel #admin-main .tab-panel .bg-panel.border { padding: 1.1rem !important; } }
+    #login-box { border-radius: 20px !important; background: var(--panel) !important; border-color: var(--line) !important; box-shadow: 0 30px 60px -36px rgba(0,0,0,.7); }
+    #login-box::before { display: none; }
+
+    /* ---- عناصر النماذج والأزرار ---- */
+    .admin-input, .admin-select, .admin-textarea { border-radius: var(--adm-r-sm); background: var(--panel2); padding: .66rem .85rem; font-size: .92rem; }
+    .admin-input:hover, .admin-select:hover, .admin-textarea:hover { border-color: rgba(var(--violet-rgb), .45); }
+    .admin-input:focus, .admin-select:focus, .admin-textarea:focus { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(var(--violet-rgb), .18); }
+    .admin-label { font-size: .78rem; font-weight: 700; letter-spacing: .01em; margin-bottom: .4rem; }
+    .admin-btn {
+      border-radius: var(--adm-r-sm); padding: .66rem 1.2rem; font-size: .88rem; color: #fff; background: var(--grad);
+      box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 18px -10px rgba(var(--violet-rgb), .9);
+    }
+    .admin-btn:hover:not(:disabled) { filter: brightness(1.08); transform: none; box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 10px 22px -10px rgba(var(--violet-rgb), 1); }
+    .admin-btn .spinner { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+    .admin-btn-ghost { background: var(--panel2); color: var(--fog); border: 1px solid var(--line); box-shadow: none; }
+    .admin-btn-ghost:hover:not(:disabled) { border-color: rgba(var(--violet-rgb), .55); color: var(--fog); background: rgba(var(--violet-rgb), .09); }
+    .toast { border-radius: var(--adm-r-sm); box-shadow: 0 18px 38px -16px rgba(0,0,0,.6); }
+    .stat-chip { border-radius: var(--adm-r-sm); background: var(--panel); border: 1px solid var(--line); padding: .5rem .9rem; }
+    .stat-chip b { color: var(--fog); }
+    .drop-zone { border-radius: var(--adm-r); border: 1.5px dashed rgba(var(--violet-rgb), .35); background: var(--panel2); }
+    .drop-zone:hover, .drop-zone.drag-over { transform: none; border-color: var(--violet); background: rgba(var(--violet-rgb), .07); }
+    .drop-zone i { color: var(--violet); }
+    .preset-chip { background: var(--panel2); }
+    .preset-chip:hover { border-color: rgba(var(--violet-rgb), .6); color: var(--fog); background: rgba(var(--violet-rgb), .09); }
+    .item-row { border-radius: var(--adm-r); background: var(--panel2); }
+    .item-row:hover { transform: none; border-color: rgba(var(--violet-rgb), .4); box-shadow: none; }
+    .item-thumb, .item-icon { border-radius: 11px; }
+    .item-icon { background: rgba(var(--violet-rgb), .12); border-color: rgba(var(--violet-rgb), .3); color: var(--violet); }
+    .row-act:hover { background: rgba(var(--violet-rgb), .14); }
+    .sol-nav { border-radius: var(--adm-r); background: rgba(var(--panel-rgb), .88); }
+    .sol-btn { border-radius: var(--adm-r-sm); }
+    .sol-btn.active { box-shadow: none; }
+    .hx-chip.on, .sol-btn.active { background: var(--grad-soft); border-color: rgba(var(--violet-rgb), .4); }
+    .ib-shell, .stc-box, .sec-card, .mt-card { border-radius: var(--adm-r); }
+    .ib-shell { box-shadow: var(--adm-shadow); }
+    .hx-card { border-radius: var(--adm-r); }
+    .hx-term { border-radius: var(--adm-r-sm); }
+    .me { border-radius: var(--adm-r); }
+
+    /* =====================================================================
+       تبويب الذكريات (لوحة المدير) — تصميم حديث
+       ===================================================================== */
+    .mm-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    .mm-head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--fog); letter-spacing: -.01em; }
+    .mm-head p { margin: .25rem 0 0; font-size: .82rem; color: var(--muted); }
+    .mm-open { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .95rem; border-radius: var(--adm-r-sm); font-size: .82rem; font-weight: 700; color: var(--fog); text-decoration: none; background: var(--panel); border: 1px solid var(--line); transition: border-color .2s, background .2s; }
+    .mm-open:hover { border-color: rgba(var(--violet-rgb), .55); background: rgba(var(--violet-rgb), .08); }
+
+    .mm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+    @media (max-width: 560px) { .mm-stats { grid-template-columns: minmax(0, 1fr); } }
+    .mm-stat { display: flex; align-items: center; gap: .85rem; padding: .95rem 1.05rem; border-radius: var(--adm-r); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--adm-shadow); }
+    .mm-stat .ic { width: 2.5rem; height: 2.5rem; flex: none; display: grid; place-items: center; border-radius: 12px; font-size: 1rem; color: var(--violet); background: rgba(var(--violet-rgb), .12); }
+    .mm-stat.c2 .ic { color: var(--cyan); background: rgba(var(--cyan-rgb), .12); }
+    .mm-stat.c3 .ic { color: #34d399; background: rgba(52, 211, 153, .12); }
+    .mm-stat small { display: block; font-size: .7rem; font-weight: 700; color: var(--muted); }
+    .mm-stat b { display: block; margin-top: .1rem; font-family: "JetBrains Mono", monospace; font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: var(--fog); direction: ltr; text-align: start; }
+
+    .mm-card { margin-bottom: 1.25rem; }
+    .mm-card-h { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.1rem; }
+    .mm-card-h .n { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; font-size: .78rem; font-weight: 800; color: #fff; background: var(--violet); flex: none; }
+    .mm-card-h h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--fog); }
+    .mm-card-h p { margin: .1rem 0 0; font-size: .76rem; color: var(--muted); }
+
+    .mm-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding: 2rem 1rem; text-align: center; cursor: pointer; border-radius: var(--adm-r); border: 1.5px dashed rgba(var(--violet-rgb), .38); background: var(--panel2); transition: border-color .2s, background .2s; }
+    .mm-drop:hover, .mm-drop.over, .mm-drop:focus-visible { border-color: var(--violet); background: rgba(var(--violet-rgb), .07); outline: none; }
+    .mm-drop .big { width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 16px; font-size: 1.3rem; color: var(--violet); background: rgba(var(--violet-rgb), .14); margin-bottom: .3rem; }
+    .mm-drop b { color: var(--fog); font-size: .95rem; }
+    .mm-drop span { color: var(--muted); font-size: .76rem; }
+    .mm-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .mm-fields { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: .9rem; margin-top: 1rem; }
+    @media (max-width: 560px) { .mm-fields { grid-template-columns: minmax(0, 1fr); } }
+    .mm-batch-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: .4rem 0 .9rem; }
+    .mm-batch-bar > div { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width .2s ease; }
+    #mem-batch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .6rem; }
+    #mem-batch-grid .cb-item { position: relative; aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel2); }
+    .mm-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+
+    .mm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+    .mm-search { position: relative; flex: 1 1 14rem; }
+    .mm-search i { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: .85rem; color: var(--muted); font-size: .8rem; pointer-events: none; }
+    .mm-search input { padding-inline-start: 2.2rem; }
+    .mm-btn { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .85rem; border-radius: var(--adm-r-sm); font: inherit; font-size: .8rem; font-weight: 700; color: var(--fog); background: var(--panel2); border: 1px solid var(--line); cursor: pointer; transition: border-color .15s, color .15s, background .15s, opacity .15s; }
+    .mm-btn:hover:not(:disabled) { border-color: rgba(var(--violet-rgb), .55); background: rgba(var(--violet-rgb), .09); }
+    .mm-btn.primary { color: #fff; border-color: transparent; background: var(--grad); }
+    .mm-btn.danger { color: #f87171; }
+    .mm-btn.danger:hover:not(:disabled) { border-color: rgba(248,113,113,.6); background: rgba(248,113,113,.1); }
+    .mm-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .mm-btn[hidden] { display: none; }
+    .mm-btn em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: .72rem; opacity: .85; }
+
+    .mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: 1rem; }
+    .mm-item { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--adm-r); background: var(--panel); border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; }
+    .mm-item:hover { border-color: rgba(var(--violet-rgb), .4); }
+    .mm-item.dirty { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(251, 191, 106, .13); }
+    .mm-item.sel { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(var(--violet-rgb), .22); }
+    .mm-item.busy { opacity: .55; pointer-events: none; }
+    .mm-ph { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel2); display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+    .mm-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+    .mm-item:hover .mm-ph img { transform: scale(1.04); }
+    .mm-pick { position: absolute; top: .55rem; inset-inline-start: .55rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.75); background: rgba(10, 12, 18, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: pointer; color: transparent; font-size: .72rem; transition: all .15s; z-index: 2; }
+    .mm-item.sel .mm-pick { background: var(--violet); border-color: var(--violet); color: #fff; }
+    .mm-badges { position: absolute; bottom: .5rem; inset-inline: .5rem; display: flex; gap: .35rem; justify-content: flex-end; pointer-events: none; }
+    .mm-badge { padding: .12rem .5rem; border-radius: 99px; font-family: "JetBrains Mono", monospace; font-size: .64rem; font-weight: 700; color: #fff; background: rgba(10, 12, 18, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); direction: ltr; }
+    .mm-body { display: flex; flex-direction: column; gap: .6rem; padding: .8rem; }
+    .mm-row { display: flex; align-items: center; gap: .5rem; }
+    .mm-ord { width: 4.2rem; flex: none; text-align: center; padding: .5rem .3rem !important; font-family: "JetBrains Mono", monospace; direction: ltr; }
+    .mm-cap { min-width: 0; flex: 1; padding: .5rem .7rem !important; font-size: .85rem !important; }
+    .mm-ico { width: 2.2rem; height: 2.2rem; flex: none; display: inline-grid; place-items: center; border-radius: var(--adm-r-sm); border: 1px solid var(--line); background: var(--panel2); color: var(--muted); cursor: pointer; font-size: .85rem; transition: all .15s; }
+    .mm-ico:hover:not(:disabled) { color: var(--fog); border-color: rgba(var(--violet-rgb), .55); background: rgba(var(--violet-rgb), .1); }
+    .mm-ico.save:not(:disabled) { color: #fff; background: var(--violet); border-color: transparent; }
+    .mm-ico.del:hover { color: #f87171; border-color: rgba(248,113,113,.6); background: rgba(248,113,113,.1); }
+    .mm-ico:disabled { opacity: .35; cursor: default; }
+    .mm-sk { aspect-ratio: 4/3.6; border-radius: var(--adm-r); border: 1px solid var(--line); background: linear-gradient(90deg, var(--panel), var(--panel2), var(--panel)); background-size: 200% 100%; animation: mm-shim 1.3s linear infinite; }
+    @keyframes mm-shim { to { background-position: -200% 0; } }
+    .mm-empty { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: .88rem; border: 1.5px dashed var(--line); border-radius: var(--adm-r); }
+    .mm-empty i { display: block; font-size: 1.8rem; margin-bottom: .6rem; opacity: .5; }
+    .mm-lb { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 1rem; background: rgba(5, 6, 10, .9); cursor: zoom-out; animation: tab-in .2s ease; }
+    .mm-lb img { max-width: 96vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 30px 80px -20px #000; }
+    .mm-lb span { position: absolute; bottom: 1rem; inset-inline: 1rem; text-align: center; color: #fff; font-size: .85rem; text-shadow: 0 1px 8px #000; }
+    @media (prefers-reduced-motion: reduce) { .mm-sk { animation: none; } }
+    #tab-memories [hidden], .mm-item[hidden], .mm-empty[hidden], .admin-btn[hidden] { display: none !important; }
     </style>
   </head>
   <body class="bg-ink text-fog antialiased">
@@ -1103,36 +1329,58 @@
 
         <!-- ===================== MEMORIES TAB ===================== -->
         <div class="tab-panel" id="tab-memories">
-          <div class="flex items-center gap-3 mb-8">
-            <span class="stat-chip">إجمالي الصور: <b id="mem-count">0</b></span>
-            <a href="memories.html" target="_blank" rel="noopener" class="stat-chip" style="text-decoration:none"><i class="fas fa-arrow-up-right-from-square"></i> فتح صفحة الذكريات</a>
+          <div class="mm-head">
+            <div>
+              <h2>ذكريات</h2>
+              <p>معرض الصور التذكارية الذي يظهر في صفحة "ذكريات" المستقلة (وليس في الرئيسية).</p>
+            </div>
+            <a href="memories.html" target="_blank" rel="noopener" class="mm-open"><i class="fas fa-arrow-up-right-from-square"></i> فتح صفحة الذكريات</a>
           </div>
-          <div class="bg-panel border border-line rounded-2xl p-7 mb-8">
-            <h2 class="text-lg font-bold text-white mb-1">إضافة صور تذكارية</h2>
-            <p class="text-xs text-muted mb-6">بتظهر في صفحة "ذكريات" المستقلة (مش في الرئيسية). اختار صورة أو مجموعة صور مرة واحدة — بتتصغّر تلقائيًا أثناء الرفع مع الحفاظ على الدقة، وفي الموقع تقدر تتكبّر.</p>
-            <div class="grid md:grid-cols-2 gap-5 mb-5">
-              <div><label class="admin-label">وصف قصير لكل الصور (اختياري)</label><input id="mem-caption" type="text" maxlength="200" class="admin-input" placeholder="مثال: رحلة الإسكندرية 2026" /></div>
-              <div><label class="admin-label">الترتيب (الأصغر أولًا)</label><input id="mem-order" type="number" class="admin-input" value="0" /></div>
+
+          <div class="mm-stats">
+            <div class="mm-stat"><span class="ic"><i class="far fa-images"></i></span><div><small>إجمالي الصور</small><b id="mem-count">0</b></div></div>
+            <div class="mm-stat c2"><span class="ic"><i class="fas fa-hard-drive"></i></span><div><small>الحجم الكلي</small><b id="mem-size">0 KB</b></div></div>
+            <div class="mm-stat c3"><span class="ic"><i class="fas fa-pen-to-square"></i></span><div><small>صور بدون وصف</small><b id="mem-nocap">0</b></div></div>
+          </div>
+
+          <div class="bg-panel border border-line rounded-2xl mm-card">
+            <div class="mm-card-h">
+              <span class="n">1</span>
+              <div><h3>إضافة صور جديدة</h3><p>تتصغّر تلقائيًا أثناء الرفع مع الحفاظ على الدقة، وتتكبّر داخل الموقع.</p></div>
             </div>
-            <label class="admin-label">الصور</label>
-            <input id="mem-file" type="file" accept="image/jpeg,image/png,image/webp" multiple class="admin-input" />
-            <p class="text-xs text-muted mt-2">تقدر تختار عدة صور مرة واحدة (Ctrl/Shift أو تحديد متعدد) وهتترفع كلها بالترتيب.</p>
-            <div id="mem-batch" class="mt-3" hidden>
-              <div id="mem-batch-info" class="mono text-xs text-muted mb-2"></div>
-              <div style="height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:12px">
-                <div id="mem-batch-fill" style="height:100%;width:0;background:var(--cyan);transition:width .2s"></div>
-              </div>
-              <div id="mem-batch-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px"></div>
+            <label class="mm-drop" id="mem-drop">
+              <span class="big"><i class="fas fa-cloud-arrow-up"></i></span>
+              <b>اسحب الصور وأفلتها هنا، أو اضغط للاختيار</b>
+              <span>JPG / PNG / WEBP — يمكنك اختيار عدة صور مرة واحدة وسيتم رفعها بالترتيب</span>
+              <input id="mem-file" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+            </label>
+            <div class="mm-fields">
+              <div><label class="admin-label" for="mem-caption">وصف قصير لكل الصور (اختياري)</label><input id="mem-caption" type="text" maxlength="200" class="admin-input" placeholder="مثال: رحلة الإسكندرية 2026" /></div>
+              <div><label class="admin-label" for="mem-order">الترتيب (الأصغر أولًا)</label><input id="mem-order" type="number" class="admin-input" value="0" /></div>
             </div>
-            <div class="flex gap-3 mt-5">
+            <div id="mem-batch" class="mt-4" hidden>
+              <div id="mem-batch-info" class="mono text-xs text-muted"></div>
+              <div class="mm-batch-bar"><div id="mem-batch-fill"></div></div>
+              <div id="mem-batch-grid"></div>
+            </div>
+            <div class="mm-actions">
               <button id="mem-save-btn" class="admin-btn"><i class="fas fa-upload"></i> <span>رفع الصور</span></button>
-              <button id="mem-clear-btn" class="admin-btn" type="button" hidden style="background:transparent;border:1px solid var(--line);color:var(--muted)">مسح الاختيار</button>
+              <button id="mem-clear-btn" class="admin-btn admin-btn-ghost" type="button" hidden>مسح الاختيار</button>
             </div>
           </div>
-          <div class="bg-panel border border-line rounded-2xl p-7">
-            <h2 class="text-lg font-bold text-white mb-1">الصور الحالية</h2>
-            <p class="text-xs text-muted mb-5">عدّل الوصف أو الرقم ودوس أيقونة الحفظ.</p>
-            <div id="mem-list"></div>
+
+          <div class="bg-panel border border-line rounded-2xl mm-card">
+            <div class="mm-card-h">
+              <span class="n">2</span>
+              <div><h3>المعرض الحالي</h3><p>عدّل الوصف أو الرقم وسيُفعَّل زر الحفظ تلقائيًا. اضغط على الصورة لتكبيرها.</p></div>
+            </div>
+            <div class="mm-tools">
+              <div class="mm-search"><i class="fas fa-magnifying-glass"></i><input id="mem-search" type="search" class="admin-input" placeholder="ابحث في الأوصاف..." /></div>
+              <button id="mem-selall" type="button" class="mm-btn"><i class="far fa-square-check"></i> تحديد الكل</button>
+              <button id="mem-saveall" type="button" class="mm-btn primary" hidden><i class="fas fa-floppy-disk"></i> حفظ التعديلات <em></em></button>
+              <button id="mem-delsel" type="button" class="mm-btn danger" hidden><i class="fas fa-trash"></i> حذف المحدد <em></em></button>
+            </div>
+            <div id="mem-list" class="mm-grid"></div>
           </div>
         </div>
 
@@ -6209,10 +6457,13 @@
       const mem = {
         file: document.getElementById("mem-file"), caption: document.getElementById("mem-caption"), order: document.getElementById("mem-order"),
         save: document.getElementById("mem-save-btn"), clear: document.getElementById("mem-clear-btn"), list: document.getElementById("mem-list"),
-        count: document.getElementById("mem-count"), batch: document.getElementById("mem-batch"), grid: document.getElementById("mem-batch-grid"),
+        count: document.getElementById("mem-count"), size: document.getElementById("mem-size"), nocap: document.getElementById("mem-nocap"),
+        batch: document.getElementById("mem-batch"), grid: document.getElementById("mem-batch-grid"),
         info: document.getElementById("mem-batch-info"), fill: document.getElementById("mem-batch-fill"),
+        drop: document.getElementById("mem-drop"), search: document.getElementById("mem-search"),
+        selAll: document.getElementById("mem-selall"), saveAll: document.getElementById("mem-saveall"), delSel: document.getElementById("mem-delsel"),
       };
-      let memBatch = [], memBusy = false, memCache = [];
+      let memBatch = [], memBusy = false, memCache = [], memSel = new Set();
       // نسخة كاملة (تصغير للأبعاد فقط بجودة عالية) + مصغّرة خفيفة للمعرض
       async function compressMemory(file) {
         const full = await compressImage(file, 2000, 600 * 1024, 0.88);
@@ -6298,40 +6549,156 @@
         if (!err) { toast(`تم رفع ${ok} صورة ✅`, true); setTimeout(resetMem, 1200); }
         else toast(`تم رفع ${ok} وفشل ${err} — دوس "رفع" لإعادة المحاولة`, false);
       });
+      /* ---- المعرض: عرض كبطاقات + بحث + تحديد متعدد + حفظ/حذف جماعي ---- */
+      function memStats() {
+        const n = memCache.length, sz = memCache.reduce((a, c) => a + (c.size || 0), 0);
+        mem.count.textContent = n; mem.size.textContent = n ? fmtKB(sz) : "0 KB";
+        mem.nocap.textContent = memCache.filter((c) => !String(c.caption || "").trim()).length;
+      }
+      function memBar() {
+        const dirty = mem.list.querySelectorAll(".mm-item.dirty").length, sel = memSel.size;
+        mem.saveAll.hidden = !dirty; mem.saveAll.querySelector("em").textContent = dirty ? "(" + dirty + ")" : "";
+        mem.delSel.hidden = !sel; mem.delSel.querySelector("em").textContent = sel ? "(" + sel + ")" : "";
+        const vis = Array.from(mem.list.querySelectorAll(".mm-item:not([hidden])"));
+        const all = vis.length && vis.every((c) => memSel.has(c.dataset.mid));
+        mem.selAll.innerHTML = all ? '<i class="fas fa-square-check"></i> إلغاء التحديد' : '<i class="far fa-square-check"></i> تحديد الكل';
+        mem.selAll.disabled = !vis.length;
+      }
+      function memCard(c) {
+        const cap = escapeHtml(c.caption || "");
+        return `
+          <div class="mm-item" data-mid="${c.id}">
+            <button type="button" class="mm-ph" data-act="view" aria-label="عرض الصورة">
+              <img src="${escapeHtml(c.thumb)}" alt="${cap}" loading="lazy" decoding="async" />
+              <span class="mm-badges">${c.w && c.h ? `<span class="mm-badge">${c.w}×${c.h}</span>` : ""}<span class="mm-badge">${fmtKB(c.size || 0)}</span></span>
+            </button>
+            <span class="mm-pick" data-act="pick" role="checkbox" aria-checked="false" tabindex="0" title="تحديد"><i class="fas fa-check"></i></span>
+            <div class="mm-body">
+              <input type="text" class="admin-input mm-cap" data-f="cap" value="${cap}" maxlength="200" placeholder="وصف (اختياري)" />
+              <div class="mm-row">
+                <input type="number" class="admin-input mm-ord" data-f="ord" value="${c.order_index || 0}" title="الترتيب" />
+                <span style="flex:1"></span>
+                <button type="button" class="mm-ico save" data-act="save" title="حفظ التعديل" disabled><i class="fas fa-floppy-disk"></i></button>
+                <button type="button" class="mm-ico del" data-act="del" title="حذف"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+          </div>`;
+      }
+      const memCardEl = (id) => mem.list.querySelector('.mm-item[data-mid="' + id + '"]');
+      function memDirty(card) {
+        const it = memCache.find((x) => x.id === card.dataset.mid); if (!it) return;
+        const cap = card.querySelector('[data-f="cap"]').value.trim(), ord = parseInt(card.querySelector('[data-f="ord"]').value, 10) || 0;
+        const d = cap !== (it.caption || "") || ord !== (it.order_index || 0);
+        card.classList.toggle("dirty", d); card.querySelector('[data-act="save"]').disabled = !d; memBar();
+      }
+      function memSort() {
+        const pos = new Map(memCache.map((c, i) => [c.id, i]));
+        const key = (el) => { const c = memCache[pos.get(el.dataset.mid)]; return c ? c.order_index || 0 : 0; };
+        const nores = document.getElementById("mem-nores");
+        Array.from(mem.list.querySelectorAll(".mm-item"))
+          .sort((a, b) => key(a) - key(b) || pos.get(a.dataset.mid) - pos.get(b.dataset.mid))
+          .forEach((el) => mem.list.insertBefore(el, nores));
+      }
+      function memFilter() {
+        const q = mem.search.value.trim().toLowerCase(); let shown = 0;
+        mem.list.querySelectorAll(".mm-item").forEach((card) => {
+          const ok = !q || card.querySelector('[data-f="cap"]').value.toLowerCase().includes(q);
+          card.hidden = !ok; if (ok) shown++;
+        });
+        const nores = document.getElementById("mem-nores"); if (nores) nores.hidden = !(q && !shown);
+        memBar();
+      }
+      function memToggle(id, card) {
+        const on = !memSel.has(id); on ? memSel.add(id) : memSel.delete(id);
+        card.classList.toggle("sel", on); card.querySelector(".mm-pick").setAttribute("aria-checked", on ? "true" : "false"); memBar();
+      }
+      function memView(id) {
+        const it = memCache.find((x) => x.id === id); if (!it) return;
+        const lb = document.createElement("div"); lb.className = "mm-lb";
+        lb.innerHTML = `<img src="${escapeHtml(it.full || it.thumb)}" alt="${escapeHtml(it.caption || "")}" />${it.caption ? `<span>${escapeHtml(it.caption)}</span>` : ""}`;
+        const close = () => { lb.remove(); document.removeEventListener("keydown", onKey); };
+        const onKey = (e) => { if (e.key === "Escape") close(); };
+        lb.addEventListener("click", close); document.addEventListener("keydown", onKey); document.body.appendChild(lb);
+      }
+      async function memPut(id) {
+        const card = memCardEl(id); if (!card) return false;
+        const order_index = parseInt(card.querySelector('[data-f="ord"]').value, 10) || 0;
+        const caption = card.querySelector('[data-f="cap"]').value.trim();
+        card.classList.add("busy");
+        try {
+          await sApi("/memories/" + id, { method: "PUT", body: { order_index, caption } });
+          const it = memCache.find((x) => x.id === id); if (it) { it.order_index = order_index; it.caption = caption; }
+          card.querySelector('[data-f="cap"]').value = caption; card.querySelector('[data-f="ord"]').value = order_index;
+          return true;
+        } catch (e) { toast("حصل خطأ: " + e.message, false); return false; }
+        finally { card.classList.remove("busy"); memDirty(card); }
+      }
+      async function memSaveOne(id) { if (await memPut(id)) { toast("تم الحفظ ✅", true); memSort(); memStats(); } }
+      async function memSaveAll() {
+        const ids = Array.from(mem.list.querySelectorAll(".mm-item.dirty")).map((c) => c.dataset.mid); if (!ids.length) return;
+        mem.saveAll.disabled = true; let ok = 0;
+        for (const id of ids) { if (await memPut(id)) ok++; }
+        mem.saveAll.disabled = false; memSort(); memStats(); memBar();
+        toast(ok === ids.length ? `تم حفظ ${ok} تعديل ✅` : `تم حفظ ${ok} من ${ids.length}`, ok === ids.length);
+      }
+      function memAfterDelete() {
+        memStats(); memBar();
+        if (!memCache.length) mem.list.innerHTML = '<div class="mm-empty"><i class="far fa-images"></i>لا توجد صور بعد — ارفع أول صورة من الأعلى.</div>';
+      }
+      async function memDelIds(ids) {
+        let ok = 0;
+        for (const id of ids) {
+          const card = memCardEl(id); if (card) card.classList.add("busy");
+          try {
+            await sApi("/memories/" + id, { method: "DELETE" });
+            memCache = memCache.filter((x) => x.id !== id); memSel.delete(id); if (card) card.remove(); ok++;
+          } catch (e) { if (card) card.classList.remove("busy"); toast("حصل خطأ: " + e.message, false); break; }
+        }
+        memAfterDelete(); loadStorage();
+        if (ok) toast(ok > 1 ? `تم حذف ${ok} صورة` : "تم الحذف", true);
+      }
+      mem.list.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-act]"); if (!t) return;
+        const card = t.closest(".mm-item"); if (!card) return;
+        const id = card.dataset.mid, act = t.dataset.act;
+        if (act === "pick") memToggle(id, card);
+        else if (act === "view") memView(id);
+        else if (act === "save") memSaveOne(id);
+        else if (act === "del") { if (confirm("متأكد إنك عايز تحذف الصورة دي؟")) memDelIds([id]); }
+      });
+      mem.list.addEventListener("keydown", (e) => {
+        if ((e.key === " " || e.key === "Enter") && e.target.matches('[data-act="pick"]')) { e.preventDefault(); e.target.click(); }
+        else if (e.key === "Enter" && e.target.matches("input[data-f]")) { const c = e.target.closest(".mm-item"); if (c && c.classList.contains("dirty")) memSaveOne(c.dataset.mid); }
+      });
+      mem.list.addEventListener("input", (e) => { const card = e.target.closest(".mm-item"); if (card) memDirty(card); });
+      mem.search.addEventListener("input", memFilter);
+      mem.selAll.addEventListener("click", () => {
+        const vis = Array.from(mem.list.querySelectorAll(".mm-item:not([hidden])")); if (!vis.length) return;
+        const all = vis.every((c) => memSel.has(c.dataset.mid));
+        vis.forEach((c) => { const on = memSel.has(c.dataset.mid); if (all ? on : !on) memToggle(c.dataset.mid, c); });
+      });
+      mem.saveAll.addEventListener("click", memSaveAll);
+      mem.delSel.addEventListener("click", () => {
+        const ids = Array.from(memSel); if (!ids.length) return;
+        if (confirm(`متأكد إنك عايز تحذف ${ids.length} صورة؟ لا يمكن التراجع.`)) memDelIds(ids);
+      });
+      ["dragenter", "dragover"].forEach((ev) => mem.drop.addEventListener(ev, () => mem.drop.classList.add("over")));
+      ["dragleave", "drop"].forEach((ev) => mem.drop.addEventListener(ev, () => mem.drop.classList.remove("over")));
+
       async function loadMemories() {
-        mem.list.innerHTML = '<p class="text-muted text-sm">جاري التحميل...</p>';
+        memSel.clear();
+        mem.list.innerHTML = '<div class="mm-sk"></div>'.repeat(6);
         try {
           const res = await fetch(STUDENTS_API + "/memories?all=1&t=" + Date.now(), { cache: "no-store" });
           if (!res.ok) throw new Error("http " + res.status);
           memCache = await res.json();
-        } catch (e) { mem.list.innerHTML = '<p class="text-red-400 text-sm">تعذر تحميل الصور — تأكد من ضبط MONGODB_URI على Vercel</p>'; return; }
-        mem.count.textContent = memCache.length;
-        if (!memCache.length) { mem.list.innerHTML = '<p class="text-muted text-sm">لا توجد صور بعد.</p>'; return; }
-        mem.list.innerHTML = memCache.map((c) => `
-          <div class="item-row">
-            <div class="flex items-center gap-3" style="min-width:0;flex:1">
-              <img src="${escapeHtml(c.thumb)}" class="item-thumb" alt="" loading="lazy" />
-              <input type="number" data-mid="${c.id}" class="mem-ord admin-input" value="${c.order_index}" style="width:4.5rem" />
-              <input type="text" data-mid="${c.id}" class="mem-cap admin-input" value="${escapeHtml(c.caption)}" maxlength="200" placeholder="وصف (اختياري)" style="min-width:0;flex:1" />
-              <span class="mono text-xs text-muted" style="white-space:nowrap">${fmtKB(c.size)}</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <button data-mid="${c.id}" class="mem-save" title="حفظ" style="background:none;border:none;color:var(--cyan);cursor:pointer"><i class="fas fa-floppy-disk"></i></button>
-              <button data-mid="${c.id}" class="mem-del" title="حذف" style="background:none;border:none;color:#f87171;cursor:pointer"><i class="fas fa-trash"></i></button>
-            </div>
-          </div>`).join("");
-        mem.list.querySelectorAll(".mem-save").forEach((b) => b.addEventListener("click", async () => {
-          const id = b.dataset.mid;
-          const order_index = parseInt(mem.list.querySelector(`.mem-ord[data-mid="${id}"]`).value, 10) || 0;
-          const caption = mem.list.querySelector(`.mem-cap[data-mid="${id}"]`).value.trim();
-          try { await sApi("/memories/" + id, { method: "PUT", body: { order_index, caption } }); toast("تم الحفظ ✅", true); loadMemories(); }
-          catch (e) { toast("حصل خطأ: " + e.message, false); }
-        }));
-        mem.list.querySelectorAll(".mem-del").forEach((b) => b.addEventListener("click", async () => {
-          if (!confirm("متأكد إنك عايز تحذف الصورة دي؟")) return;
-          try { await sApi("/memories/" + b.dataset.mid, { method: "DELETE" }); toast("تم الحذف", true); loadMemories(); loadStorage(); }
-          catch (e) { toast("حصل خطأ: " + e.message, false); }
-        }));
+        } catch (e) {
+          mem.list.innerHTML = '<div class="mm-empty"><i class="fas fa-triangle-exclamation"></i>تعذر تحميل الصور — تأكد من ضبط MONGODB_URI على Vercel</div>'; return;
+        }
+        memStats();
+        if (!memCache.length) { mem.list.innerHTML = '<div class="mm-empty"><i class="far fa-images"></i>لا توجد صور بعد — ارفع أول صورة من الأعلى.</div>'; memBar(); return; }
+        mem.list.innerHTML = memCache.map(memCard).join("") + '<div class="mm-empty" id="mem-nores" hidden><i class="fas fa-magnifying-glass"></i>لا نتائج مطابقة للبحث.</div>';
+        memFilter();
       }
 
       /* ---------- مساحة تخزين قاعدة البيانات (/api/storage) ---------- */

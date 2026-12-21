@@ -100,7 +100,7 @@ function drawProjects() {
   root.querySelector("#tv-tapes").innerHTML = ALL_PROJECTS.slice(start, start + 7)
     .map((p, k) => {
       const i = start + k;
-      return `<button type="button" class="tape" data-i="${i}" style="${color(i)};--i:${Math.min(7, n - start) - 1 - k + (7 - Math.min(7, n - start))}" aria-pressed="${i === PROJECT_INDEX}"><b>${num(i)}</b><span>${escapeHtml(p.title)}</span><i></i></button>`;
+      return `<button type="button" class="tape" title="${escapeHtml(p.title)}" data-i="${i}" style="${color(i)};--i:${Math.min(7, n - start) - 1 - k + (7 - Math.min(7, n - start))}" aria-pressed="${i === PROJECT_INDEX}"><b>${num(i)}</b><span><em style="--fs:${Math.max(15, Math.min(24, Math.floor(430 / String(p.title).length)))}">${escapeHtml(p.title)}</em></span><i></i></button>`;
     }).join("");
   const p = ALL_PROJECTS[PROJECT_INDEX];
   root.querySelector(".tv-screen div").innerHTML = p.image_url

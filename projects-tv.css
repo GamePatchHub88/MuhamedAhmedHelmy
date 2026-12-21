@@ -43,3 +43,14 @@
 .tv-stage{padding-bottom:12px}
 .tv-info{grid-template-columns:1fr}.tv-cta{justify-self:start}}
 @media(prefers-reduced-motion:reduce){.tv-sec *{animation:none!important;transition:none!important}}
+
+/* ألوان القسم تتبع ثيم الموقع (داكن / فاتح) */
+#projects.tv-sec{background:transparent;color:var(--fog);border-bottom:1px solid rgba(var(--violet-rgb),.2)}
+#projects .tv-head h2,#projects .tv-info h3,.tv-nav{color:var(--fog)}
+.tv-info small,.tv-info p{color:var(--fog);opacity:.75}
+.tv-nav button{background:rgba(var(--panel-rgb),.9);color:var(--fog);border:1px solid rgba(var(--violet-rgb),.35);box-shadow:0 4px 0 rgba(var(--violet-rgb),.35)}
+.tv-cta{background:var(--grad);color:#07101a;box-shadow:none}
+.tv-sec button:focus-visible,.tv-cta:focus-visible{outline-color:var(--cyan)}
+
+/* الأسماء الطويلة: يصغر الخط ثم تظهر … */
+.tape span em{font-style:normal;max-height:100%;overflow:hidden;text-overflow:ellipsis;font-size:calc(var(--fs)*var(--u));line-height:1.3}

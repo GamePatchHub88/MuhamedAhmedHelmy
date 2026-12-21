@@ -71,117 +71,73 @@ function ribbonHtml(p) {
 }
 
 let ALL_PROJECTS = [];
-let PROJECT_FILTER = "all";
-
 let PROJECT_INDEX = 0;
-
-function projectMedia(p, title) {
-  return p.image_url
-    ? `<img src="${escapeHtml(safeUrl(p.image_url))}" alt="${title}" loading="lazy" decoding="async" />`
-    : `<i class="${escapeHtml(p.icon || "fas fa-globe")}"></i>`;
-}
-
-/* شاشة عرض كبيرة للمشروع المختار + شريط للتنقل بين المشاريع */
-function showProject(list, i, focus) {
-  const grid = document.getElementById("projects-grid");
-  PROJECT_INDEX = (i + list.length) % list.length;
-  const p = list[PROJECT_INDEX];
-  const title = escapeHtml(p.title);
-  const href = p.link_url ? escapeHtml(safeUrl(p.link_url)) : "";
-  grid.querySelector(".show-screen").innerHTML = ribbonHtml(p) + projectMedia(p, title);
-  grid.querySelector(".show-info").innerHTML = `
-    <span class="show-badge">${escapeHtml(p.badge || "WEB APP")}</span>
-    <h3>${title}</h3>
-    <p>${escapeHtml(p.description)}</p>
-    ${href ? `<a class="show-cta" href="${href}" target="_blank" rel="noopener">زيارة الموقع <i class="fas fa-arrow-up-right-from-square"></i></a>` : `<span class="show-soon">قريبًا</span>`}`;
-  grid.querySelector(".show-count").textContent = `${PROJECT_INDEX + 1} / ${list.length}`;
-  const tabs = grid.querySelectorAll(".show-tab");
-  tabs.forEach((t, n) => t.setAttribute("aria-pressed", n === PROJECT_INDEX));
-  const rail = grid.querySelector(".show-rail");
-  const tab = tabs[PROJECT_INDEX];
-  // تمرير الشريط فقط بدون تحريك الصفحة
-  rail.scrollBy({ left: tab.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
-  if (focus) tab.focus({ preventScroll: true });
-}
-
-function drawShowcase(list) {
-  const grid = document.getElementById("projects-grid");
-  grid.className = "prj-show";
-  grid.innerHTML = `
-    <div class="show-main">
-      <div class="show-window">
-        <div class="show-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="show-screen"></div>
-      </div>
-      <div class="show-side">
-        <div class="show-info" aria-live="polite"></div>
-        <div class="show-pager">
-          <button type="button" data-step="-1" aria-label="المشروع السابق"><i class="fas fa-chevron-right"></i></button>
-          <span class="show-count" dir="ltr"></span>
-          <button type="button" data-step="1" aria-label="المشروع التالي"><i class="fas fa-chevron-left"></i></button>
-        </div>
-      </div>
-    </div>
-    <div class="show-rail" role="group" aria-label="اختر مشروعًا">
-      ${list.map((p, n) => `<button type="button" class="show-tab" data-i="${n}"><span class="show-thumb">${projectMedia(p, "")}</span><bdi>${escapeHtml(p.title)}</bdi></button>`).join("")}
-    </div>`;
-  grid.onclick = (e) => {
-    const step = e.target.closest("[data-step]");
-    const tab = e.target.closest(".show-tab");
-    if (step) showProject(list, PROJECT_INDEX + Number(step.dataset.step));
-    else if (tab) showProject(list, Number(tab.dataset.i));
-  };
-  grid.onkeydown = (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    showProject(list, PROJECT_INDEX + (e.key === "ArrowLeft" ? 1 : -1), true);
-  };
-  showProject(list, 0);
-}
+const TAPE_COLORS = [["#d0382c","#fff"],["#2c5caf","#fff"],["#4ca64c","#15210f"],["#fdd71e","#221f1a"],["#d9b084","#221f1a"],["#b3c6f7","#221f1a"],["#b5d9a8","#221f1a"]];
 
 function drawProjects() {
-  const grid = document.getElementById("projects-grid");
-  const filters = document.getElementById("projects-filters");
-  const cats = [];
-  ALL_PROJECTS.forEach((p) => {
-    const c = (p.badge || "WEB APP").trim();
-    if (!cats.includes(c)) cats.push(c);
-  });
-  if (PROJECT_FILTER !== "all" && !cats.includes(PROJECT_FILTER)) PROJECT_FILTER = "all";
-  if (filters) {
-    filters.innerHTML =
-      cats.length > 1
-        ? [["all", "الكل", ALL_PROJECTS.length]]
-            .concat(cats.map((c) => [c, c, ALL_PROJECTS.filter((p) => (p.badge || "WEB APP").trim() === c).length]))
-            .map(
-              ([k, label, n]) =>
-                `<button type="button" class="cat-chip${k === PROJECT_FILTER ? " active" : ""}" data-cat="${escapeHtml(k)}">${escapeHtml(label)}<span class="n">${n}</span></button>`,
-            )
-            .join("")
-        : "";
+  const root = document.getElementById("projects-grid");
+  const n = ALL_PROJECTS.length;
+  const num = (i) => String(i + 1).padStart(2, "0");
+  const color = (i) => { const [c, t] = TAPE_COLORS[i % 7]; return `--c:${c};--t:${t}`; };
+  if (!root.querySelector(".tv")) {
+    const tapes = ALL_PROJECTS.slice(0, 7).map((p, i) => ({ p, i })).reverse();
+    root.innerHTML = `
+      <div class="tv-stage">
+        <div class="tv-shelf"></div><div class="tv-leg" style="left:8.3%"></div><div class="tv-leg" style="left:86.6%"></div>
+        <div id="tv-tapes"></div>
+        <div class="tv">
+          <div class="tv-screen"><div></div></div><span class="tv-ch"></span><span class="tv-knob"></span><span class="tv-speaker"></span><span class="tv-line"></span>
+          <span class="tv-dots"><i></i><i></i><i></i><i></i></span>
+          <div class="tv-keys">${ALL_PROJECTS.map((p, i) => `<button type="button" data-i="${i}" style="${color(i)}" aria-label="${escapeHtml(p.title)}">${num(i)}</button>`).join("")}</div>
+          <span class="tv-model">MH • 01</span><span class="tv-foot" style="left:10%"></span><span class="tv-foot" style="right:10%"></span>
+        </div>
+      </div>
+      <div class="tv-info" dir="rtl"></div>`;
+    root.querySelector("#tv-tapes").dataset.count = tapes.length;
   }
-  const list = PROJECT_FILTER === "all" ? ALL_PROJECTS : ALL_PROJECTS.filter((p) => (p.badge || "WEB APP").trim() === PROJECT_FILTER);
-  drawShowcase(list);
+  /* الرف يعرض 7 شرائط، ويتحرك كمجموعة عند وجود أكثر من ذلك */
+  const start = Math.floor(PROJECT_INDEX / 7) * 7;
+  root.querySelector("#tv-tapes").innerHTML = ALL_PROJECTS.slice(start, start + 7)
+    .map((p, k) => {
+      const i = start + k;
+      return `<button type="button" class="tape" data-i="${i}" style="${color(i)};--i:${Math.min(7, n - start) - 1 - k + (7 - Math.min(7, n - start))}" aria-pressed="${i === PROJECT_INDEX}"><b>${num(i)}</b><span>${escapeHtml(p.title)}</span><i></i></button>`;
+    }).join("");
+  const p = ALL_PROJECTS[PROJECT_INDEX];
+  root.querySelector(".tv-screen div").innerHTML = p.image_url
+    ? `<img src="${escapeHtml(safeUrl(p.image_url))}" alt="${escapeHtml(p.title)}" />`
+    : escapeHtml(p.title);
+  root.querySelector(".tv-ch").textContent = "CH " + num(PROJECT_INDEX);
+  root.querySelector(".tv-knob").style.rotate = `${50 - PROJECT_INDEX * 50}deg`;
+  root.querySelectorAll(".tv-keys button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === PROJECT_INDEX));
+  root.querySelector(".tv-info").innerHTML = `
+    <div><h3>${escapeHtml(p.title)}</h3><small>${escapeHtml(p.badge || "WEB APP")}</small></div>
+    <p>${escapeHtml(p.description)}</p>
+    ${p.link_url ? `<a class="tv-cta" href="${escapeHtml(safeUrl(p.link_url))}" target="_blank" rel="noopener">تفاصيل المشروع ↗</a>` : `<span class="tv-cta">قريبًا</span>`}`;
+  document.getElementById("tv-count").textContent = `${num(PROJECT_INDEX)} / ${num(n - 1)}`;
 }
 
 function renderProjects(data) {
-  const grid = document.getElementById("projects-grid");
+  const root = document.getElementById("projects-grid");
   const empty = document.getElementById("projects-empty");
-  const filters = document.getElementById("projects-filters");
-  if (!data || data.length === 0) {
-    grid.innerHTML = "";
-    if (filters) filters.innerHTML = "";
+  const nav = document.getElementById("tv-nav");
+  const section = document.getElementById("projects");
+  nav.hidden = !data || !data.length;
+  if (!data || !data.length) {
+    root.innerHTML = "";
     empty.classList.remove("hidden");
     return;
   }
   empty.classList.add("hidden");
   ALL_PROJECTS = data;
-  if (filters && !filters.dataset.bound) {
-    filters.dataset.bound = "1";
-    filters.addEventListener("click", (e) => {
-      const b = e.target.closest(".cat-chip");
+  PROJECT_INDEX = 0;
+  root.innerHTML = "";
+  if (!section.dataset.bound) {
+    section.dataset.bound = "1";
+    section.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-i], button[data-step]");
       if (!b) return;
-      PROJECT_FILTER = b.dataset.cat;
+      const len = ALL_PROJECTS.length;
+      PROJECT_INDEX = b.dataset.i !== undefined ? +b.dataset.i : (PROJECT_INDEX + +b.dataset.step + len) % len;
       drawProjects();
     });
   }

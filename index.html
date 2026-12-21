@@ -6,6 +6,8 @@
         <script>(function(){try{if(localStorage.getItem("theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}})();</script>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="gem-theme.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="projects-tv.css" />
 
     <title>محمد أحمد حلمي | مبرمج فرونت اند | أبونجاح</title>
 
@@ -256,19 +258,14 @@
       <div class="header-bar">
         <a href="#home" class="brand" aria-label="محمد أحمد حلمي — الصفحة الرئيسية" title="محمد أحمد حلمي">
           <span class="brand-mark">MH</span>
-          <span class="brand-text"><b>محمد حلمي</b><small>Front-End Developer</small></span>
+          <span class="brand-text"><b>محمد حلمي</b></span>
         </a>
         <nav class="hnav" aria-label="القائمة الرئيسية">
           <a href="#home" class="hnav-link" data-spy="home">الرئيسية</a>
           <a href="#about" class="hnav-link" data-spy="about">نبذة عني</a>
-          <a href="#journey" class="hnav-link" data-spy="journey">رحلتي</a>
-          <a href="#certificates" class="hnav-link" data-spy="certificates">شهاداتي</a>
-          <a href="#skills" class="hnav-link" data-spy="skills">المهارات</a>
           <a href="#services" class="hnav-link" data-spy="services">خدماتي</a>
           <a href="#projects" class="hnav-link" data-spy="projects">أعمالي</a>
           <a href="articles.html" class="hnav-link" data-spy="articles">المقالات</a>
-          <a href="memories.html" class="hnav-link" data-spy="memories">ذكريات</a>
-          <a href="#contact" class="hnav-link" data-spy="contact">تواصل</a>
         </nav>
         <div class="header-actions">
           <a href="https://wa.me/201110742678" target="_blank" rel="noopener" class="header-cta"><i class="fab fa-whatsapp"></i><span>تواصل الآن</span></a>
@@ -279,18 +276,9 @@
       <div id="mobile-menu" class="mobile-menu">
         <a href="#home" class="mobile-link"><i class="fas fa-house"></i>الرئيسية</a>
         <a href="#about" class="mobile-link"><i class="fas fa-user"></i>نبذة عني</a>
-        <a href="#journey" class="mobile-link"><i class="fas fa-map-location-dot"></i>رحلتي</a>
-        <a href="#certificates" class="mobile-link"><i class="fas fa-award"></i>شهاداتي</a>
-        <a href="#skills" class="mobile-link"><i class="fas fa-code"></i>المهارات</a>
-        <a href="#identity" class="mobile-link"><i class="fas fa-fingerprint"></i>الهوية</a>
-        <a href="#design" class="mobile-link"><i class="fas fa-pen-nib"></i>التصميم</a>
         <a href="#services" class="mobile-link"><i class="fas fa-briefcase"></i>خدماتي</a>
         <a href="#projects" class="mobile-link"><i class="fas fa-layer-group"></i>أعمالي</a>
-        <a href="#testimonials" class="mobile-link"><i class="fas fa-comments"></i>آراء العملاء</a>
-        <a href="#why" class="mobile-link"><i class="fas fa-circle-question"></i>ليه أنا</a>
         <a href="articles.html" class="mobile-link"><i class="fas fa-newspaper"></i>المقالات</a>
-        <a href="memories.html" class="mobile-link"><i class="fas fa-camera-retro"></i>ذكريات</a>
-        <a href="#contact" class="mobile-link"><i class="fas fa-envelope"></i>تواصل</a>
         <a href="https://wa.me/201110742678" target="_blank" rel="noopener" class="mobile-cta"><i class="fab fa-whatsapp"></i> تواصل عبر واتساب</a>
       </div>
     </header>
@@ -663,25 +651,18 @@
       </div>
     </section>
 
-    <section id="projects" class="py-24 border-b border-line">
-      <div class="container mx-auto px-6 max-w-6xl">
-        <div class="mb-16">
-          <span class="mono badge text-cyan">// PROJECTS</span>
-          <h2 class="text-3xl md:text-4xl font-black text-white mt-2">
-            أحدث أعمالي
-          </h2>
-          <p class="text-muted mt-3 max-w-xl">
-            مشاريع حقيقية نفّذتها لعملاء ومنصات، من التصميم لحد الإطلاق.
-          </p>
+    <section id="projects" class="tv-sec">
+      <div class="tv-wrap">
+        <div class="tv-head">
+          <h2>مشاريع مختارة</h2>
+          <div class="tv-nav" id="tv-nav" hidden>
+            <button type="button" data-step="1" aria-label="المشروع التالي">←</button>
+            <span id="tv-count" aria-live="polite"></span>
+            <button type="button" data-step="-1" aria-label="المشروع السابق">→</button>
+          </div>
         </div>
-
-        <div id="projects-filters" class="prj-filters" role="tablist" aria-label="تصفية الأعمال"></div>
-        <div id="projects-grid" class="svc-grid prj-grid">
-          <p class="text-muted mono text-sm">جاري تحميل الأعمال...</p>
-        </div>
-        <p id="projects-empty" class="hidden text-center text-muted mono text-sm mt-4">
-          لا توجد أعمال مضافة حتى الآن.
-        </p>
+        <div id="projects-grid"><p>جاري تحميل الأعمال...</p></div>
+        <p id="projects-empty" class="hidden">لا توجد أعمال مضافة حتى الآن.</p>
       </div>
     </section>
 

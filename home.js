@@ -427,3 +427,20 @@ const ORDER = "order=order_index.asc,created_at.desc";
   });
   paint();
 })();
+
+/* سحب الشاشة يمينًا ويسارًا للتنقل بين المشاريع */
+(() => {
+  const sec = document.getElementById("projects");
+  if (!sec) return;
+  let x = null, y = 0;
+  sec.addEventListener("touchstart", (e) => {
+    x = e.target.closest(".tv-screen") ? e.touches[0].clientX : null;
+    y = e.touches[0].clientY;
+  }, { passive: true });
+  sec.addEventListener("touchend", (e) => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(e.changedTouches[0].clientY - y)) return;
+    sec.querySelector(`[data-step="${dx > 0 ? 1 : -1}"]`).click();
+  }, { passive: true });
+})();

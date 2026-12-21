@@ -84,3 +84,4 @@
 .tv-info{margin-top:22px;gap:12px;text-align:center}
 .tv-info small{margin-top:6px}.tv-info p{font-size:16px;margin:0}
 .tv-cta{justify-self:stretch;text-align:center;padding:14px}}
+.tv-screen{touch-action:pan-y}

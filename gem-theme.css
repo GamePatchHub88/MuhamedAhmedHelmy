@@ -245,3 +245,18 @@ footer.bg-panel, .site-footer { border-top-color: rgba(var(--gem-gold-rgb), .35)
   .hero-chip-b { inset-inline-end: -10%; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-chip { animation: none; } }
+
+/* ===== تحسينات التجاوب والتصميم ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+section[id]{scroll-margin-top:84px}
+img,video,iframe{max-width:100%}
+h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
+p{text-wrap:pretty}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.site-header .mobile-menu{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:640px){
+section.py-24{padding-top:3.5rem;padding-bottom:3.5rem}
+section .mb-16{margin-bottom:2rem}
+section>.container{padding-left:1rem;padding-right:1rem}
+input,select,textarea{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

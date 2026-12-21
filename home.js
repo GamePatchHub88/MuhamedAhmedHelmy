@@ -73,32 +73,70 @@ function ribbonHtml(p) {
 let ALL_PROJECTS = [];
 let PROJECT_FILTER = "all";
 
-function projectCardHtml(p, i) {
-  const hues = ["#8b7bff", "#5eead4", "#f472b6", "#ffc46b", "#60a5fa", "#34d399"];
-  const href = p.link_url ? escapeHtml(safeUrl(p.link_url)) : "";
-  const title = escapeHtml(p.title);
-  const media = p.image_url
+let PROJECT_INDEX = 0;
+
+function projectMedia(p, title) {
+  return p.image_url
     ? `<img src="${escapeHtml(safeUrl(p.image_url))}" alt="${title}" loading="lazy" decoding="async" />`
     : `<i class="${escapeHtml(p.icon || "fas fa-globe")}"></i>`;
-  const cta = href
-    ? `<a class="prj-cta" href="${href}" target="_blank" rel="noopener" aria-label="زيارة موقع ${title}">زيارة الموقع <i class="fas fa-arrow-up-right-from-square"></i></a>`
-    : `<span class="prj-soon mono">قريبًا</span>`;
-  return `
-    <article class="prj-card" style="--sc:${hues[i % hues.length]};--d:${Math.min(i, 8) * 70}ms">
-      <div class="prj-cover${p.image_url ? "" : " ph"}">
-        ${ribbonHtml(p)}
-        ${media}
+}
+
+/* شاشة عرض كبيرة للمشروع المختار + شريط للتنقل بين المشاريع */
+function showProject(list, i, focus) {
+  const grid = document.getElementById("projects-grid");
+  PROJECT_INDEX = (i + list.length) % list.length;
+  const p = list[PROJECT_INDEX];
+  const title = escapeHtml(p.title);
+  const href = p.link_url ? escapeHtml(safeUrl(p.link_url)) : "";
+  grid.querySelector(".show-screen").innerHTML = ribbonHtml(p) + projectMedia(p, title);
+  grid.querySelector(".show-info").innerHTML = `
+    <span class="show-badge">${escapeHtml(p.badge || "WEB APP")}</span>
+    <h3>${title}</h3>
+    <p>${escapeHtml(p.description)}</p>
+    ${href ? `<a class="show-cta" href="${href}" target="_blank" rel="noopener">زيارة الموقع <i class="fas fa-arrow-up-right-from-square"></i></a>` : `<span class="show-soon">قريبًا</span>`}`;
+  grid.querySelector(".show-count").textContent = `${PROJECT_INDEX + 1} / ${list.length}`;
+  const tabs = grid.querySelectorAll(".show-tab");
+  tabs.forEach((t, n) => t.setAttribute("aria-pressed", n === PROJECT_INDEX));
+  const rail = grid.querySelector(".show-rail");
+  const tab = tabs[PROJECT_INDEX];
+  // تمرير الشريط فقط بدون تحريك الصفحة
+  rail.scrollBy({ left: tab.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
+  if (focus) tab.focus({ preventScroll: true });
+}
+
+function drawShowcase(list) {
+  const grid = document.getElementById("projects-grid");
+  grid.className = "prj-show";
+  grid.innerHTML = `
+    <div class="show-main">
+      <div class="show-window">
+        <div class="show-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="show-screen"></div>
       </div>
-      <div class="prj-body">
-        <div class="prj-top">
-          <span class="prj-badge mono">${escapeHtml(p.badge || "WEB APP")}</span>
-          <span class="prj-no mono">${String(i + 1).padStart(2, "0")}</span>
+      <div class="show-side">
+        <div class="show-info" aria-live="polite"></div>
+        <div class="show-pager">
+          <button type="button" data-step="-1" aria-label="المشروع السابق"><i class="fas fa-chevron-right"></i></button>
+          <span class="show-count" dir="ltr"></span>
+          <button type="button" data-step="1" aria-label="المشروع التالي"><i class="fas fa-chevron-left"></i></button>
         </div>
-        <h3>${title}</h3>
-        <p>${escapeHtml(p.description)}</p>
-        ${cta}
       </div>
-    </article>`;
+    </div>
+    <div class="show-rail" role="group" aria-label="اختر مشروعًا">
+      ${list.map((p, n) => `<button type="button" class="show-tab" data-i="${n}"><span class="show-thumb">${projectMedia(p, "")}</span><bdi>${escapeHtml(p.title)}</bdi></button>`).join("")}
+    </div>`;
+  grid.onclick = (e) => {
+    const step = e.target.closest("[data-step]");
+    const tab = e.target.closest(".show-tab");
+    if (step) showProject(list, PROJECT_INDEX + Number(step.dataset.step));
+    else if (tab) showProject(list, Number(tab.dataset.i));
+  };
+  grid.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    showProject(list, PROJECT_INDEX + (e.key === "ArrowLeft" ? 1 : -1), true);
+  };
+  showProject(list, 0);
 }
 
 function drawProjects() {
@@ -123,7 +161,7 @@ function drawProjects() {
         : "";
   }
   const list = PROJECT_FILTER === "all" ? ALL_PROJECTS : ALL_PROJECTS.filter((p) => (p.badge || "WEB APP").trim() === PROJECT_FILTER);
-  grid.innerHTML = list.map((p, i) => projectCardHtml(p, i)).join("");
+  drawShowcase(list);
 }
 
 function renderProjects(data) {

@@ -1,0 +1,14 @@
+/* تحسينات أول شاشة والقراءة */
+#home::before, #home::after { display: none; }
+:root:not([data-theme="light"]) { --muted: #b4bdd9; }
+.road-card p, .svc-card p { font-size: .95rem; }
+.plain-grid .road-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem; }
+.plain-grid .road-steps::before { content: none; }
+.plain-grid .road-step { opacity: 1; transform: none; flex-direction: column; align-items: center; text-align: center; margin: 0; padding: 0; }
+.plain-grid .road-node { margin-bottom: .8rem; }
+.plain-grid .road-card { width: 100%; flex: 1; }
+@media (max-width: 767px) {
+  #home > .container { padding-top: 6rem; padding-bottom: 3rem; gap: 1.5rem; }
+  #home .hero-visual { width: min(52%, 12rem); }
+  #home .hero-chip, #home .hero-term { display: none; }
+}

@@ -17,6 +17,10 @@ function initials(name) {
 }
 
 function showEmpty(emptyEl, text) {
+  // إخفاء رسالة "جاري التحميل" لو لسه ظاهرة
+  const base = emptyEl.id.replace("-empty", "");
+  const box = document.querySelector(`#${base}-grid, #${base}s-grid, #${base}-container`);
+  if (box && box.textContent.trim().startsWith("جاري")) box.innerHTML = "";
   emptyEl.textContent = text;
   emptyEl.classList.remove("hidden");
 }
